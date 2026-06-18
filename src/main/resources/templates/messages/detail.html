@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>メッセージ詳細</title>
+</head>
+<body>
+
+	<h1>メッセージ詳細</h1>
+
+	<p><a th:href="@{/messages}">メッセージ一覧へ戻る</a></p>
+
+	<ul>
+	  <li th:each="message : ${messageDetails}">
+	    <strong th:text="${message.senderId}">送信者ID</strong>：
+	    <span th:text="${message.content}">本文</span>
+	    <br>
+	    <small th:text="${message.createdAt}">日時</small>
+	  </li>
+	</ul>
+
+	<form th:action="@{/messages/{id}/send(id=${messageRoomId})}" method="post">
+	  <textarea name="content" rows="4" cols="50" required></textarea>
+	  <br>
+	  <button type="submit">送信</button>
+	</form>
+
+</body>
+</html>

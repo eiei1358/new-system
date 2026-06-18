@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>メッセージ一覧</title>
+</head>
+<body>
+
+<h1>メッセージ一覧</h1>
+
+<div th:each="message : ${messages}">
+  <p>
+    送信者ID：<strong th:text="${message.senderId}">1</strong>
+  </p>
+
+  <p>
+    <a th:href="@{/messages/{id}(id=${message.messageId})}"
+       th:text="${message.content}">
+      最新メッセージ
+    </a>
+  </p>
+
+  <p th:text="${message.createdAt}">日時</p>
+
+  <hr>
+</div>
+
+</body>
+</html>

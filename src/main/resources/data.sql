@@ -1,0 +1,50 @@
+INSERT INTO users
+(
+    name,
+    email,
+    password,
+    role,
+    department,
+    status,
+    created_at,
+    icon_url,
+    temporary_password,
+    password_updated_at
+)
+VALUES
+(
+    '山田太郎',
+    'taro@sample.com',
+    '$2a$10$aoJsW2bApNaplXnFtDDdCe9FgXQRlchyG2ZBsvBNGeD42OyfK.BFq',
+    '社員',
+    '営業部',
+    '有効',
+    CURRENT_TIMESTAMP,
+    NULL,
+    false,
+    CURRENT_TIMESTAMP
+),
+(
+    '佐藤華栄',
+    'hanako@sample.com',
+    '$2a$10$aoJsW2bApNaplXnFtDDdCe9FgXQRlchyG2ZBsvBNGeD42OyfK.BFq',
+    '社員',
+    '総務部',
+    '有効',
+    CURRENT_TIMESTAMP,
+    NULL,
+    false,
+    CURRENT_TIMESTAMP
+),
+(
+    '管理者',
+    'admin@sample.com',
+    '$2a$10$aoJsW2bApNaplXnFtDDdCe9FgXQRlchyG2ZBsvBNGeD42OyfK.BFq',
+    '管理者',
+    '管理部',
+    '有効',
+    CURRENT_TIMESTAMP,
+    NULL,
+    false,
+    CURRENT_TIMESTAMP
+);

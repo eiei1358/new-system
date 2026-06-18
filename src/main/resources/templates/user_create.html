@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>社員登録</title>
+</head>
+
+<body>
+
+<h1>社員登録</h1>
+
+<p>
+<a href="/auth/users">
+社員一覧へ戻る
+</a>
+</p>
+
+<form action="/auth/users/create" method="post">
+
+<p>
+氏名
+<br>
+<input type="text"
+       name="name"
+       required>
+</p>
+
+<p>
+メールアドレス
+<br>
+<input type="email"
+       name="email"
+       required>
+</p>
+
+
+<p>
+権限
+<br>
+
+<select name="role">
+
+<option value="社員">
+社員
+</option>
+
+<option value="管理者">
+管理者
+</option>
+
+</select>
+
+</p>
+
+<p>
+部署
+<br>
+<input type="text"
+       name="department">
+</p>
+
+<p>
+状態
+<br>
+
+<select name="status">
+
+<option value="有効">
+有効
+</option>
+
+<option value="無効">
+無効
+</option>
+
+</select>
+
+</p>
+
+<button type="submit">
+登録
+</button>
+
+</form>
+
+</body>
+</html>

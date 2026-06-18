@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>管理者メニュー</title>
+
+<style>
+body{
+    margin:0;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    padding:15px;
+    background:#f5f5f5;
+}
+
+.main{
+    display:flex;
+}
+
+nav{
+    width:220px;
+    background:#f0f0f0;
+    padding:20px;
+    min-height:100vh;
+}
+
+.content{
+    flex:1;
+    padding:20px;
+}
+
+table{
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:8px;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <div>
+        フリマ社内システム 管理者コンソール
+    </div>
+
+    <div>
+        <a href="/logout">ログアウト</a>
+    </div>
+</header>
+
+<div class="main">
+
+<nav>
+
+<h2>管理メニュー</h2>
+
+<ul>
+
+<li>
+<a href="/auth/users/new">
+社員登録
+</a>
+</li>
+
+<li>
+<a href="/auth/categories">
+カテゴリ管理
+</a>
+</li>
+
+<li>
+<a href="/auth/search-keys">
+検索キー管理
+</a>
+</li>
+
+<li>
+<a href="/auth/ng-keywords">
+NGキーワード管理
+</a>
+</li>
+
+<li>
+<a href="/auth/items/delete">
+物品削除
+</a>
+</li>
+
+<li>
+<a href="/auth/messages/delete">
+メッセージ削除
+</a>
+</li>
+
+<li>
+<a href="/auth/stats">
+統計情報閲覧
+</a>
+</li>
+
+<a href="/change-password">パスワード変更</a>
+
+</ul>
+
+</nav>
+
+<div class="content">
+
+	<div th:if="${tempPassword}">
+	    <p>
+	        仮パスワードを発行しました：
+	        <strong th:text="${tempPassword}"></strong>
+	    </p>
+	</div>
+	
+<h2>社員一覧</h2>
+
+<table border="1">
+
+<tr>
+<th>ID</th>
+<th>氏名</th>
+<th>メール</th>
+<th>権限</th>
+<th>部署</th>
+<th>状態</th>
+<th>操作</th>
+</tr>
+
+<tr th:each="user : ${users}">
+
+<td th:text="${user.user_id}"></td>
+
+<td th:text="${user.name}"></td>
+
+<td th:text="${user.email}"></td>
+
+<td th:text="${user.role}"></td>
+
+<td th:text="${user.department}"></td>
+
+<td th:text="${user.status}"></td>
+
+<td>
+
+    <form
+        th:action="@{/auth/users/{id}/edit(id=${user.user_id})}"
+        method="get"
+        style="display:inline;">
+
+        <button type="submit">
+            編集
+        </button>
+
+    </form>
+
+    <form
+        th:action="@{/auth/users/{id}/delete(id=${user.user_id})}"
+        method="post"
+        style="display:inline;">
+
+        <button type="submit">
+            削除
+        </button>
+
+    </form>
+
+</td>
+
+</tr>
+
+</table>
+
+</div>
+
+</div>
+
+</body>
+</html>
