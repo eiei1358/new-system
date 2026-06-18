@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>統計情報｜フリマ社内システム</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-layout">
+  <div th:replace="~{admin/fragments/sidebar :: sidebar('statistics')}"></div>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments/sidebar :: topbar('統計情報')}"></div>
+    <div class="admin-content">
+      <h1>統計情報</h1>
+      <p class="hint">出品・成約の利用状況を集計します（UC-710 / DB実データ集計）。</p>
+
+      <!-- 期間・粒度 -->
+      <form class="card" method="get" th:action="@{/admin/statistics}" th:object="${searchForm}"
+            style="display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap;">
+        <div>
+          <label style="display:block;font-size:12px;color:#6b7480;margin-bottom:4px;">開始日</label>
+          <input type="date" th:field="*{startDate}" style="padding:8px;border:1px solid #cdd4df;border-radius:8px;">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:#6b7480;margin-bottom:4px;">終了日</label>
+          <input type="date" th:field="*{endDate}" style="padding:8px;border:1px solid #cdd4df;border-radius:8px;">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:#6b7480;margin-bottom:4px;">時系列の粒度</label>
+          <select th:field="*{granularity}" style="padding:8px;border:1px solid #cdd4df;border-radius:8px;">
+            <option value="month">月別</option>
+            <option value="day">日別</option>
+          </select>
+        </div>
+        <button class="btn primary" type="submit">更新</button>
+      </form>
+
+      <!-- データなし -->
+      <div class="alert temp" th:if="${!result.hasData}">対象期間に該当するデータがありません。</div>
+
+      <div th:if="${result.hasData}">
+        <!-- KPI -->
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">出品数</div>
+            <div class="value"><span th:text="${result.listingCount}">0</span><span class="unit">件</span></div>
+          </div>
+          <div class="kpi">
+            <div class="label">成約数</div>
+            <div class="value"><span th:text="${result.dealCount}">0</span><span class="unit">件</span></div>
+          </div>
+          <div class="kpi accent">
+            <div class="label">成約率</div>
+            <div class="value"><span th:text="${result.dealRate}">0</span><span class="unit">%</span></div>
+          </div>
+        </div>
+
+        <!-- 時系列 -->
+        <div class="card">
+          <h2 style="margin-top:0;">時系列の推移</h2>
+          <div class="chart-box"><canvas id="timeChart"></canvas></div>
+        </div>
+
+        <!-- カテゴリ別 -->
+        <div class="grid2">
+          <div class="card">
+            <h2 style="margin-top:0;">カテゴリ別</h2>
+            <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h2 style="margin-top:0;">カテゴリ別 明細</h2>
+            <table class="list">
+              <thead><tr><th>カテゴリ</th><th style="text-align:right">出品</th><th style="text-align:right">成約</th><th style="text-align:right">成約率</th></tr></thead>
+              <tbody>
+                <tr th:each="c : ${result.categoryStats}">
+                  <td th:text="${c.categoryName}">IT機器</td>
+                  <td style="text-align:right" th:text="${c.listingCount}">0</td>
+                  <td style="text-align:right" th:text="${c.dealCount}">0</td>
+                  <td style="text-align:right"
+                      th:text="${c.listingCount > 0} ? ${#numbers.formatDecimal(c.dealCount * 100.0 / c.listingCount,1,1)} + '%' : '-'">0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8"></script>
+<script type="text/javascript" th:inline="javascript">
+  /*<![CDATA[*/
+  const hasData = /*[[${result.hasData}]]*/ false;
+  const timeLabels       = /*[[${timeLabels}]]*/ [];
+  const timeListings     = /*[[${timeListings}]]*/ [];
+  const timeDeals        = /*[[${timeDeals}]]*/ [];
+  const categoryLabels   = /*[[${categoryLabels}]]*/ [];
+  const categoryListings = /*[[${categoryListings}]]*/ [];
+  const categoryDeals    = /*[[${categoryDeals}]]*/ [];
+  const BLUE = '#1f6feb', GREEN = '#1a7f37';
+
+  if (hasData) {
+    new Chart(document.getElementById('timeChart'), {
+      type: 'line',
+      data: { labels: timeLabels, datasets: [
+        { label:'出品数', data:timeListings, borderColor:BLUE, backgroundColor:'rgba(31,111,235,.12)', borderWidth:2, fill:true, tension:.35, pointRadius:3 },
+        { label:'成約数', data:timeDeals, borderColor:GREEN, backgroundColor:'rgba(26,127,55,.12)', borderWidth:2, fill:true, tension:.35, pointRadius:3 } ] },
+      options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true, ticks:{precision:0} } }, plugins:{ legend:{position:'top'} } }
+    });
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'bar',
+      data: { labels: categoryLabels, datasets: [
+        { label:'出品数', data:categoryListings, backgroundColor:BLUE, borderRadius:6 },
+        { label:'成約数', data:categoryDeals, backgroundColor:GREEN, borderRadius:6 } ] },
+      options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true, ticks:{precision:0} } }, plugins:{ legend:{position:'top'} } }
+    });
+  }
+  /*]]>*/
+</script>
+</body>
+</html>

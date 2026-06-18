@@ -3,7 +3,6 @@ package com.example.demo.service.impl;
 import java.util.Arrays;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.CategoryStat;
@@ -16,21 +15,14 @@ import com.example.demo.service.StatisticsService;
  * {@link StatisticsService} の <b>モック（DB不要）実装</b>。
  * <p>
  * <b>【動作確認用】データベースを用意しなくても統計画面・グラフを表示できるようにするための実装。</b><br>
- * {@code app.use-mock-statistics=true}（既定）かつ {@code @Primary} のため、
- * DBアクセス版（{@link StatisticsServiceImpl}）より優先して使用される。
+ * 既定では <b>無効</b>（DB実集計の {@link StatisticsServiceImpl} を使用）。
+ * {@code app.use-mock-statistics=true} を設定したときのみ本Mockが有効になる。
  * </p>
- *
- * <pre>
- * // 本物のDB集計で動かす場合は application.properties で
- * //   app.use-mock-statistics=false
- * // とする（PostgreSQL の free_market123 が必要）。
- * </pre>
  *
  * @author UC-710 担当
  */
 @Service
-@Primary
-@ConditionalOnProperty(name = "app.use-mock-statistics", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.use-mock-statistics", havingValue = "true")
 public class StatisticsServiceMock implements StatisticsService {
 
     /**

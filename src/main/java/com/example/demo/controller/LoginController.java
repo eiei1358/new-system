@@ -55,19 +55,46 @@ public class LoginController {
 			HttpSession session,
 			Model model) {
 
-		Users user = authService.authenticate(email, password).orElse(null);
-
+		// メールでユーザを特定（存在しない場合は通常のログイン失敗メッセージ）
+		Users user = usersRepository.findByEmail(email).orElse(null);
 		if (user == null) {
 			model.addAttribute("error", "メールアドレスまたはパスワードが違います。");
 			return "login";
 		}
 
+		// 既に無効状態のアカウントはログインさせない
 		if (user.getStatus() == null || user.getStatus() != 0) {
 			model.addAttribute("error", "このアカウントは無効です。");
 			return "login";
 		}
 
+		// パスワード照合
+		boolean authenticated = authService.authenticate(email, password).isPresent();
+
+		if (!authenticated) {
+			// ログイン失敗：連続失敗回数を加算し、3回以上で無効化
+			int failCount = (user.getLogin_fail_count() == null ? 0 : user.getLogin_fail_count()) + 1;
+			user.setLogin_fail_count(failCount);
+
+			if (failCount >= 3) {
+				user.setStatus(1); // 無効化
+				usersRepository.save(user);
+				model.addAttribute("error", "ログインに3回失敗したため、アカウントを無効化しました。");
+			} else {
+				usersRepository.save(user);
+				model.addAttribute("error", "メールアドレスまたはパスワードが違います。");
+			}
+			return "login";
+		}
+
+		// ログイン成功：前回ログイン日時を退避し、login_at を更新、失敗回数をリセット
+		LocalDateTime previousLoginAt = user.getLogin_at();
+		user.setLogin_fail_count(0);
+		user.setLogin_at(LocalDateTime.now());
+		usersRepository.save(user);
+
 		session.setAttribute(LoginUserProvider.SESSION_KEY_LOGIN_USER, user);
+		session.setAttribute("previousLoginAt", previousLoginAt);
 
 		if (needsPasswordChange(user)) {
 			return "redirect:/change-password";
@@ -152,6 +179,8 @@ public class LoginController {
 		user.setPassword(passwordEncoder.encode(tempPassword));
 		user.setTemporary_password(true);
 		user.setLast_password_change(LocalDateTime.now());
+		user.setStatus(0);            // 無効状態を解除（UC003 A-1）
+		user.setLogin_fail_count(0);  // ログイン失敗回数をリセット
 
 		usersRepository.save(user);
 

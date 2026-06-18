@@ -1,47 +1,55 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
 <head>
-<meta charset="UTF-8">
-<title>社員新規登録</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社員新規登録｜フリマ社内システム</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
 <body>
- 
-<h1>社員新規登録</h1>
- 
-<h2>個別登録</h2>
- 
-<form th:action="@{/admin/users/create}" method="post">
-<p>氏名：<input type="text" name="name" required></p>
-<p>メール：<input type="email" name="email" required></p>
-<p>部署：<input type="text" name="department"></p>
- 
-    <p>
-        権限：
-<select name="role">
-<option value="0">社員</option>
-<option value="1">管理者</option>
-</select>
-</p>
- 
-    <button type="submit">個別登録</button>
-</form>
- 
-<hr>
- 
-<h2>CSV一括登録</h2>
- 
-<form th:action="@{/admin/users/csv}" method="post" enctype="multipart/form-data">
-<p>
-        CSVファイル：
-<input type="file" name="file" accept=".csv" required>
-</p>
- 
-    <button type="submit">CSVアップロード</button>
-</form>
- 
-<p>
-<a th:href="@{/admin/users}">社員管理画面へ戻る</a>
-</p>
- 
+<div class="admin-layout">
+  <div th:replace="~{admin/fragments/sidebar :: sidebar('users')}"></div>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments/sidebar :: topbar('社員新規登録')}"></div>
+    <div class="admin-content">
+      <h1>社員新規登録</h1>
+
+      <div class="form-card">
+        <h2 style="margin-top:0;">個別登録</h2>
+        <form th:action="@{/admin/users/create}" method="post">
+          <label>氏名</label>
+          <input type="text" name="name" required>
+          <label>メールアドレス</label>
+          <input type="email" name="email" required>
+          <label>部署</label>
+          <input type="text" name="department">
+          <label>権限</label>
+          <select name="role">
+            <option value="0">社員</option>
+            <option value="1">管理者</option>
+          </select>
+          <p class="hint" style="margin-top:12px;">※ 仮パスワードはランダム生成・暗号化して保存し、メール通知します。</p>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">個別登録</button>
+            <a class="btn" th:href="@{/admin/users}">一覧へ戻る</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="form-card" style="margin-top:16px;">
+        <h2 style="margin-top:0;">CSV一括登録</h2>
+        <p class="hint">CSV形式：<code>user_id,name,department,email</code>（1行目はヘッダ。社員番号 user_id をそのまま登録します）</p>
+        <form th:action="@{/admin/users/csv}" method="post" enctype="multipart/form-data">
+          <label>CSVファイル</label>
+          <input type="file" name="file" accept=".csv" required>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">CSVアップロード</button>
+            <a class="btn" th:href="@{/admin/users}">一覧へ戻る</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
 </body>
 </html>

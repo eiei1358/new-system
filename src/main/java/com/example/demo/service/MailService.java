@@ -26,4 +26,29 @@ public class MailService {
 
 		mailSender.send(message);
 	}
+
+	/**
+	 * メッセージ受信者へのリアルタイム通知メール（要件「8. 譲渡に関するメッセージのやりとり」）。
+	 *
+	 * @param to           受信者メールアドレス
+	 * @param receiverName 受信者氏名
+	 * @param senderName   送信者氏名
+	 * @param content      メッセージ本文
+	 */
+	public void sendMessageNotificationMail(String to, String receiverName,
+			String senderName, String content) {
+		SimpleMailMessage message = new SimpleMailMessage();
+
+		message.setTo(to);
+		message.setSubject("【社内フリマ】新着メッセージのお知らせ");
+		message.setText(
+				receiverName + " 様\n\n" +
+						senderName + " さんからメッセージが届きました。\n\n" +
+						"――――――――――――――――――\n" +
+						content + "\n" +
+						"――――――――――――――――――\n\n" +
+						"システムにログインしてご確認ください。");
+
+		mailSender.send(message);
+	}
 }

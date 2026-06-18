@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.entity.Categories;
 import com.example.demo.repository.CategoriesRepository;
+import com.example.demo.repository.ItemsRepository;
 
 /**
  * カテゴリ管理サービス（/admin/categories）。
@@ -20,9 +21,12 @@ import com.example.demo.repository.CategoriesRepository;
 public class AdminCategoryService {
 
 	private final CategoriesRepository categoriesRepository;
+	private final ItemsRepository itemsRepository;
 
-	public AdminCategoryService(CategoriesRepository categoriesRepository) {
+	public AdminCategoryService(CategoriesRepository categoriesRepository,
+			ItemsRepository itemsRepository) {
 		this.categoriesRepository = categoriesRepository;
+		this.itemsRepository = itemsRepository;
 	}
 
 	/** 一覧。 */
@@ -49,8 +53,20 @@ public class AdminCategoryService {
 		categoriesRepository.save(c);
 	}
 
-	/** 削除。 */
-	public void delete(Integer id) {
+	/**
+	 * カテゴリを削除する。
+	 * <p>
+	 * 物品（items.category_id）から参照されているカテゴリは外部キー制約で削除できないため、
+	 * 使用中の場合は削除せず false を返す（関連する物品は<b>絶対に削除しない</b>）。
+	 * </p>
+	 *
+	 * @return 削除した場合 true、使用中で削除しなかった場合 false
+	 */
+	public boolean deleteCategory(Integer id) {
+		if (itemsRepository.existsByCategoryId(id)) {
+			return false;
+		}
 		categoriesRepository.deleteById(id);
+		return true;
 	}
 }

@@ -232,3 +232,18 @@ INSERT INTO ng_keywords (keyword, type, status, created_at)
 VALUES
 ('禁止ワード',2,0,now()),
 ('不適切',1,0,now());
+
+-- search_keywords（検索キー）
+INSERT INTO search_keywords (keyword, status, created_at)
+VALUES
+('Java', 0, now()),
+('Spring', 0, now()),
+('PC', 0, now()),
+('iPhone', 0, now());
+
+-- reports（通報：動作確認用サンプル）
+INSERT INTO reports (target_type, target_id, user_id, reason, status, created_at)
+VALUES
+(0, 3, 26005, '商品説明と実物が異なる可能性があります', 0, now()),
+(1, 1, 26002, '不適切な表現が含まれています', 0, now()),
+(2, 7, 26010, '受け渡し場所で連絡が取れなくなりました', 1, now());

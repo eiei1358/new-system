@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>検索キー｜フリマ社内システム</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-layout">
+  <div th:replace="~{admin/fragments/sidebar :: sidebar('search')}"></div>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments/sidebar :: topbar('検索キー管理')}"></div>
+    <div class="admin-content">
+      <h1 th:text="${mode == 'edit'} ? '検索キー編集' : '検索キー追加'">検索キー</h1>
+      <div class="form-card">
+        <form th:if="${mode != 'edit'}" method="post" th:action="@{/admin/search-keys/create}">
+          <label>キーワード</label>
+          <input type="text" name="keyword" required>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">追加</button>
+            <a class="btn" th:href="@{/admin/search-keys}">一覧へ戻る</a>
+          </div>
+        </form>
+        <form th:if="${mode == 'edit'}" method="post" th:action="@{/admin/search-keys/{id}/update(id=${keyword.keywordId})}">
+          <label>キーワード</label>
+          <input type="text" name="keyword" th:value="${keyword.keyword}" required>
+          <label>状態</label>
+          <select name="status">
+            <option value="0" th:selected="${keyword.status == 0}">有効</option>
+            <option value="1" th:selected="${keyword.status == 1}">無効</option>
+          </select>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">更新</button>
+            <a class="btn" th:href="@{/admin/search-keys}">一覧へ戻る</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

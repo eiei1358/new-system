@@ -55,6 +55,26 @@ public class NgKeywordCheckService {
 	}
 
 	/**
+	 * 物品テキストのNG検証（要件「15. 不適切な利用の防止＝未然防止」）。
+	 * <p>NGキーワードを含む場合は {@link IllegalArgumentException} を投げる。
+	 * 出品登録の前にユーザー側統合担当が呼び出すための共通入口。</p>
+	 */
+	public void validateItemText(String name, String description) {
+		if (containsNgWordInItem(name, description)) {
+			throw new IllegalArgumentException("NGキーワードが含まれているため登録できません。");
+		}
+	}
+
+	/**
+	 * メッセージ本文のNG検証。NGキーワードを含む場合は {@link IllegalArgumentException} を投げる。
+	 */
+	public void validateMessageText(String content) {
+		if (containsNgWordInMessage(content)) {
+			throw new IllegalArgumentException("NGキーワードが含まれているため送信できません。");
+		}
+	}
+
+	/**
 	 * 指定種別＋共通の、有効なNGキーワードを取得する。
 	 */
 	private List<NgKeywords> activeWordsFor(int type) {

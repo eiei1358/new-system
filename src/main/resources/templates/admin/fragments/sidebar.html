@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head><meta charset="UTF-8"></head>
+<body>
+
+<!-- 管理者共通サイドバー。各画面で th:replace で読み込む。 -->
+<aside class="admin-sidebar" th:fragment="sidebar(active)">
+  <div class="brand">フリマ社内システム<small>管理者コンソール</small></div>
+  <h2>管理者メニュー</h2>
+  <nav>
+    <a th:href="@{/admin/users}"       th:classappend="${active == 'users'}      ? 'active' : ''">👥 社員管理</a>
+    <a th:href="@{/admin/categories}"  th:classappend="${active == 'categories'} ? 'active' : ''">🗂️ カテゴリ管理</a>
+    <a th:href="@{/admin/search-keys}" th:classappend="${active == 'search'}     ? 'active' : ''">🔑 検索キー管理</a>
+    <a th:href="@{/admin/ngwords}"     th:classappend="${active == 'ngwords'}    ? 'active' : ''">🚫 NGキーワード管理</a>
+    <a th:href="@{/admin/monitor}"     th:classappend="${active == 'monitor'}    ? 'active' : ''">🔍 不適切コンテンツ監視</a>
+    <a th:href="@{/admin/reports}"     th:classappend="${active == 'reports'}    ? 'active' : ''">📣 通報確認</a>
+    <a th:href="@{/admin/statistics}"  th:classappend="${active == 'statistics'} ? 'active' : ''">📊 統計情報</a>
+    <div class="divider"></div>
+    <a class="logout" th:href="@{/logout}">↩ ログアウト</a>
+  </nav>
+</aside>
+
+<!-- トップバー（タイトル＋前回ログイン日時）。th:replace で読み込む。 -->
+<header class="admin-topbar" th:fragment="topbar(title)">
+  <div class="title" th:text="${title}">管理者画面</div>
+  <div class="meta">
+    <span th:if="${session.previousLoginAt != null}">
+      前回ログイン日時：<span th:text="${#temporals.format(session.previousLoginAt, 'yyyy/MM/dd HH:mm')}">2026/06/18 14:30</span>
+    </span>
+    <span th:if="${session.loginUser != null}" th:text="'｜' + ${session.loginUser.name} + ' さん'"> 管理者 さん</span>
+  </div>
+</header>
+
+</body>
+</html>

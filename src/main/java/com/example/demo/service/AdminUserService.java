@@ -84,11 +84,48 @@ public class AdminUserService {
 		user.setLogin_at(now); // login_at は NOT NULL
 		user.setTemporary_password(true);
 		user.setLast_password_change(now);
+		user.setLogin_fail_count(0); // login_fail_count は NOT NULL
 
 		usersRepository.save(user);
 
 		notifyTemporaryPassword(email, name, tempPassword);
 		return tempPassword;
+	}
+
+	/**
+	 * CSV用：社員番号（user_id）を指定して社員を新規登録する。
+	 * 仮パスワードをランダム生成・暗号化して保存し、メール通知する。
+	 *
+	 * @return 発行した平文の仮パスワード
+	 */
+	public String create(Integer userId, String name, String email, Integer role, String department) {
+		String tempPassword = temporaryPasswordService.generate();
+		LocalDateTime now = LocalDateTime.now();
+
+		Users user = new Users();
+		user.setUser_id(userId);
+		user.setName(name);
+		user.setEmail(email);
+		user.setPassword(temporaryPasswordService.encode(tempPassword));
+		user.setRole(role);
+		user.setDepartment(department);
+		user.setStatus(STATUS_ACTIVE);
+		user.setCreated_at(now);
+		user.setIcon_url(null);
+		user.setLogin_at(now);
+		user.setTemporary_password(true);
+		user.setLast_password_change(now);
+		user.setLogin_fail_count(0);
+
+		usersRepository.save(user);
+
+		notifyTemporaryPassword(email, name, tempPassword);
+		return tempPassword;
+	}
+
+	/** user_id の存在確認。 */
+	public boolean existsByUserId(Integer userId) {
+		return usersRepository.existsById(userId);
 	}
 
 	/** 社員情報を更新する（パスワードは変更しない）。 */
@@ -127,8 +164,7 @@ public class AdminUserService {
 		user.setTemporary_password(true);
 		user.setLast_password_change(LocalDateTime.now());
 		user.setStatus(STATUS_ACTIVE);
-		// NOTE: 配布スキーマ(フリマsql4)の users にはログイン失敗回数の項目が無いためリセット対象なし。
-		//       将来 login_fail_count を追加した場合はここで 0 に戻すこと。
+		user.setLogin_fail_count(0); // 無効化解除に伴いログイン失敗回数もリセット
 
 		usersRepository.save(user);
 
@@ -192,15 +228,27 @@ public class AdminUserService {
 					continue;
 				}
 
+				// CSV形式： user_id, name, department, email
+				Integer userId;
+				try {
+					userId = Integer.parseInt(cols[0].trim());
+				} catch (NumberFormatException e) {
+					continue; // 社員番号が数値でない行はスキップ
+				}
 				String name = cols[1].trim();
 				String department = cols[2].trim();
 				String email = cols[3].trim();
 
+				// 社員番号・メールの重複はスキップ
+				if (existsByUserId(userId)) {
+					continue;
+				}
 				if (usersRepository.findByEmail(email).isPresent()) {
 					continue;
 				}
 
-				create(name, email, 0, department);
+				// CSVの社員番号をそのまま user_id として登録（role=0:社員）
+				create(userId, name, email, 0, department);
 
 				count++;
 			}

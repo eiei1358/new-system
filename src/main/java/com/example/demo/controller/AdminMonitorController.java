@@ -5,6 +5,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.service.AdminMonitorService;
@@ -27,25 +28,31 @@ public class AdminMonitorController {
 		this.adminMonitorService = adminMonitorService;
 	}
 
-	/** 監視トップ（物品・メッセージの不適切候補をまとめて表示）。 */
+	/**
+	 * 監視トップ。
+	 * <p>keyword 指定時は任意キーワードの曖昧検索、未指定時は登録NGキーワードによる抽出。</p>
+	 */
 	@GetMapping("/admin/monitor")
-	public String monitor(Model model) {
-		model.addAttribute("items", adminMonitorService.findFlaggedItems());
-		model.addAttribute("messages", adminMonitorService.findFlaggedMessages());
+	public String monitor(@RequestParam(required = false) String keyword, Model model) {
+		model.addAttribute("items", adminMonitorService.searchItemsByKeyword(keyword));
+		model.addAttribute("messages", adminMonitorService.searchMessagesByKeyword(keyword));
+		model.addAttribute("keyword", keyword);
 		return "admin/monitor";
 	}
 
-	/** 不適切候補の物品一覧。 */
+	/** 不適切候補の物品一覧（keyword 指定で曖昧検索）。 */
 	@GetMapping("/admin/monitor/items")
-	public String items(Model model) {
-		model.addAttribute("items", adminMonitorService.findFlaggedItems());
+	public String items(@RequestParam(required = false) String keyword, Model model) {
+		model.addAttribute("items", adminMonitorService.searchItemsByKeyword(keyword));
+		model.addAttribute("keyword", keyword);
 		return "admin/monitor_items";
 	}
 
-	/** 不適切候補のメッセージ一覧。 */
+	/** 不適切候補のメッセージ一覧（keyword 指定で曖昧検索）。 */
 	@GetMapping("/admin/monitor/messages")
-	public String messages(Model model) {
-		model.addAttribute("messages", adminMonitorService.findFlaggedMessages());
+	public String messages(@RequestParam(required = false) String keyword, Model model) {
+		model.addAttribute("messages", adminMonitorService.searchMessagesByKeyword(keyword));
+		model.addAttribute("keyword", keyword);
 		return "admin/monitor_messages";
 	}
 

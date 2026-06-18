@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>検索キー管理｜フリマ社内システム</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-layout">
+  <div th:replace="~{admin/fragments/sidebar :: sidebar('search')}"></div>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments/sidebar :: topbar('検索キー管理')}"></div>
+    <div class="admin-content">
+      <h1>検索キー一覧</h1>
+
+      <div class="alert success" th:if="${message}" th:text="${message}"></div>
+      <div class="alert error"   th:if="${error}"   th:text="${error}"></div>
+
+      <div class="toolbar">
+        <a class="btn primary" th:href="@{/admin/search-keys/new}">＋ 検索キー追加</a>
+      </div>
+
+      <div class="table-card">
+        <table class="list">
+          <thead><tr><th>ID</th><th>キーワード</th><th>状態</th><th>作成日時</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr th:each="kw : ${keywords}">
+              <td th:text="${kw.keywordId}">1</td>
+              <td th:text="${kw.keyword}">Java</td>
+              <td>
+                <span class="badge" th:classappend="${kw.status == 0} ? 'on' : 'off'"
+                      th:text="${kw.status == 0 ? '有効' : '無効'}">有効</span>
+              </td>
+              <td th:text="${kw.createdAt != null} ? ${#temporals.format(kw.createdAt, 'yyyy/MM/dd HH:mm')} : ''">-</td>
+              <td>
+                <div class="actions">
+                  <a class="btn sm" th:href="@{/admin/search-keys/{id}/edit(id=${kw.keywordId})}">編集</a>
+                  <form class="inline" method="post" th:if="${kw.status == 0}" th:action="@{/admin/search-keys/{id}/disable(id=${kw.keywordId})}">
+                    <button class="btn sm" type="submit">無効化</button>
+                  </form>
+                  <form class="inline" method="post" th:if="${kw.status != 0}" th:action="@{/admin/search-keys/{id}/enable(id=${kw.keywordId})}">
+                    <button class="btn sm" type="submit">有効化</button>
+                  </form>
+                  <form class="inline" method="post" th:action="@{/admin/search-keys/{id}/delete(id=${kw.keywordId})}"
+                        onsubmit="return confirm('削除しますか？');">
+                    <button class="btn sm danger" type="submit">削除</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

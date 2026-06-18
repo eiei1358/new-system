@@ -56,11 +56,17 @@ public class MessageController {
     @PostMapping("/{id}/send")
     public String sendMessage(@PathVariable Integer id,
                               @RequestParam String content,
-                              HttpSession session) {
+                              HttpSession session,
+                              org.springframework.web.servlet.mvc.support.RedirectAttributes ra) {
         Users loginUser = loginUserProvider.getCurrentUser(session);
         Integer loginUserId = loginUser.getUser_id();
 
-        messageService.sendMessage(id, loginUserId, content);
+        try {
+            messageService.sendMessage(id, loginUserId, content);
+        } catch (IllegalArgumentException e) {
+            // NGキーワードを含む等で送信できなかった場合は、エラーを画面へ戻す
+            ra.addFlashAttribute("error", e.getMessage());
+        }
 
         return "redirect:/messages/" + id;
     }

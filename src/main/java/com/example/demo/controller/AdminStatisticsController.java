@@ -88,6 +88,6 @@ public class AdminStatisticsController {
 		model.addAttribute("timeListings", timeListings);
 		model.addAttribute("timeDeals", timeDeals);
 
-		return "admin/statistics_view";
+		return "admin/statistics";
 	}
 }

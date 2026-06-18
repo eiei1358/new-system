@@ -8,6 +8,10 @@
 
 	<h1>メッセージ詳細</h1>
 
+	<p th:if="${error}" th:text="${error}"
+	   style="color:#d1242f;background:#ffeef0;border:1px solid #f5c2c7;padding:8px 12px;border-radius:6px;">
+	   NGキーワードが含まれているため送信できません。</p>
+
 	<p><a th:href="@{/messages}">メッセージ一覧へ戻る</a></p>
 
 	<ul>

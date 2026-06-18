@@ -61,6 +61,47 @@ public class AdminMonitorService {
 		return flagged;
 	}
 
+	/**
+	 * 任意キーワードによる物品の曖昧検索（要件「管理者はいつでも曖昧検索できる」）。
+	 * <p>キーワードが空の場合は登録済みNGキーワードによる抽出（{@link #findFlaggedItems()}）にフォールバックする。</p>
+	 * <p>※ 現状は findAll＋contains 判定。将来 DB 側 LIKE 検索へ置き換えやすいよう本サービス内に閉じる。</p>
+	 */
+	public List<Items> searchItemsByKeyword(String keyword) {
+		if (keyword == null || keyword.isBlank()) {
+			return findFlaggedItems();
+		}
+		String kw = keyword.trim();
+		List<Items> result = new ArrayList<>();
+		for (Items item : itemsRepository.findAll()) {
+			if (contains(item.getName(), kw) || contains(item.getDescription(), kw)) {
+				result.add(item);
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * 任意キーワードによるメッセージの曖昧検索。
+	 * <p>キーワードが空の場合は {@link #findFlaggedMessages()} にフォールバックする。</p>
+	 */
+	public List<Message> searchMessagesByKeyword(String keyword) {
+		if (keyword == null || keyword.isBlank()) {
+			return findFlaggedMessages();
+		}
+		String kw = keyword.trim();
+		List<Message> result = new ArrayList<>();
+		for (Message message : messageRepository.findAll()) {
+			if (contains(message.getContent(), kw)) {
+				result.add(message);
+			}
+		}
+		return result;
+	}
+
+	private boolean contains(String text, String keyword) {
+		return text != null && text.contains(keyword);
+	}
+
 	/** 物品1件取得。 */
 	public Items findItem(Integer id) {
 		return itemsRepository.findById(id).orElseThrow();

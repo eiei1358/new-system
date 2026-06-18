@@ -50,4 +50,15 @@ public interface ItemsRepository extends JpaRepository<Items, Integer> {
     List<Items> search(@Param("status") Integer status,
                        @Param("keyword") String keyword,
                        @Param("category_id") Integer category_id);
+
+    /**
+     * 指定カテゴリを使用している物品が存在するかを判定する（カテゴリ削除可否の確認用）。
+     * <p>Items のフィールドは snake_case（{@code category_id}）のため、派生クエリ名の
+     * アンダースコア解釈を避けて明示的な JPQL で定義する。</p>
+     *
+     * @param categoryId カテゴリID
+     * @return 1件でも使用していれば true
+     */
+    @Query("SELECT (COUNT(i) > 0) FROM Items i WHERE i.category_id = :categoryId")
+    boolean existsByCategoryId(@Param("categoryId") Integer categoryId);
 }

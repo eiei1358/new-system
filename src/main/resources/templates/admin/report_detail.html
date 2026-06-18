@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通報詳細｜フリマ社内システム</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-layout">
+  <div th:replace="~{admin/fragments/sidebar :: sidebar('reports')}"></div>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments/sidebar :: topbar('通報確認')}"></div>
+    <div class="admin-content">
+      <h1>通報詳細</h1>
+      <div class="alert success" th:if="${message}" th:text="${message}"></div>
+      <p><a class="btn" th:href="@{/admin/reports}">← 通報一覧へ戻る</a></p>
+
+      <div class="card" style="max-width:640px;">
+        <table class="list">
+          <tbody>
+            <tr><th style="width:140px;">通報ID</th><td th:text="${report.reportId}">1</td></tr>
+            <tr><th>対象タイプ</th><td th:text="${report.targetType == 0 ? '物品' : (report.targetType == 1 ? 'メッセージ' : (report.targetType == 2 ? '取引トラブル' : 'その他'))}">物品</td></tr>
+            <tr><th>対象ID</th><td th:text="${report.targetId}">3</td></tr>
+            <tr><th>通報者ID</th><td th:text="${report.userId}">26005</td></tr>
+            <tr><th>理由・内容</th><td th:text="${report.reason}">理由</td></tr>
+            <tr><th>現在の状態</th><td th:text="${report.status == 0 ? '未対応' : (report.status == 1 ? '対応中' : '対応済み')}">未対応</td></tr>
+            <tr><th>通報日時</th><td th:text="${report.createdAt != null} ? ${#temporals.format(report.createdAt, 'yyyy/MM/dd HH:mm')} : ''">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="max-width:640px;">
+        <h2 style="margin-top:0;">対応状況を更新</h2>
+        <form method="post" th:action="@{/admin/reports/{id}/status(id=${report.reportId})}">
+          <div class="form-actions" style="margin-top:0;">
+            <select name="status">
+              <option value="0" th:selected="${report.status == 0}">未対応</option>
+              <option value="1" th:selected="${report.status == 1}">対応中</option>
+              <option value="2" th:selected="${report.status == 2}">対応済み</option>
+            </select>
+            <button class="btn primary" type="submit">更新</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

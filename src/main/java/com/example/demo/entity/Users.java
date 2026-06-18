@@ -83,6 +83,10 @@ public class Users {
 	@Column(name = "last_password_change")
 	private LocalDateTime last_password_change;
 
+	/** ログイン連続失敗回数（3回以上で status=1 に無効化） */
+	@Column(name = "login_fail_count")
+	private Integer login_fail_count;
+
 	/**
 	 * 管理者判定。
 	 *

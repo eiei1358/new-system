@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,11 +66,26 @@ public class AdminCategoryController {
 		return "redirect:/admin/categories";
 	}
 
-	/** 削除。 */
+	/**
+	 * 削除。
+	 * <p>
+	 * 物品で使用中のカテゴリは削除しない（関連物品は絶対に削除しない）。
+	 * 万一 FK 制約違反（{@link DataIntegrityViolationException}）が発生しても、
+	 * Whitelabel Error Page を出さず画面にエラーメッセージを表示して一覧へ戻す。
+	 * </p>
+	 */
 	@PostMapping("/admin/categories/{id}/delete")
 	public String delete(@PathVariable Integer id, RedirectAttributes ra) {
-		adminCategoryService.delete(id);
-		ra.addFlashAttribute("message", "カテゴリを削除しました。");
+		try {
+			boolean deleted = adminCategoryService.deleteCategory(id);
+			if (deleted) {
+				ra.addFlashAttribute("message", "カテゴリを削除しました。");
+			} else {
+				ra.addFlashAttribute("error", "このカテゴリは出品中の物品で使用されているため削除できません。");
+			}
+		} catch (DataIntegrityViolationException e) {
+			ra.addFlashAttribute("error", "このカテゴリは関連データが存在するため削除できません。");
+		}
 		return "redirect:/admin/categories";
 	}
 }
