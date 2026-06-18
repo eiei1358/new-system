@@ -74,7 +74,7 @@ public class LoginController {
 		}
 
 		if ("管理者".equals(user.getRole())) {
-			return "redirect:/auth/users";
+			return "redirect:/admin/dashboard";
 		}
 
 		return "redirect:/item-101";
@@ -124,7 +124,7 @@ public class LoginController {
 		session.setAttribute(LoginUserProvider.SESSION_KEY_LOGIN_USER, user);
 
 		if ("管理者".equals(user.getRole())) {
-			return "redirect:/auth/users";
+			return "redirect:/admin/dashboard";
 		}
 
 		return "redirect:/item-101";

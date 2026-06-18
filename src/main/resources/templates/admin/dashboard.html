@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理者ダッシュボード｜フリマ社内システム</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+         background:#f4f6fa;color:#1f2733;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;background:#1c2433;color:#fff;
+            padding:0 24px;height:56px;}
+    .topbar .brand{font-weight:700;}
+    .topbar .right{font-size:13px;}
+    .topbar .right a{color:#9fc3ff;text-decoration:none;margin-left:14px;}
+    .wrap{max-width:960px;margin:0 auto;padding:28px 24px;}
+    h1{font-size:20px;margin:0 0 18px;}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    @media(max-width:760px){.grid{grid-template-columns:1fr;}}
+    .card{display:block;background:#fff;border:1px solid #dfe3eb;border-radius:12px;padding:20px;
+          text-decoration:none;color:#1f2733;transition:.15s;}
+    .card:hover{border-color:#1f6feb;box-shadow:0 2px 10px rgba(31,111,235,.12);}
+    .card .ic{font-size:26px;}
+    .card .ttl{font-weight:700;margin-top:8px;}
+    .card .uc{font-size:11px;color:#8a93a3;}
+    .card .desc{font-size:12px;color:#6b7480;margin-top:6px;}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">フリマ社内システム｜管理者コンソール</div>
+    <div class="right">
+      <span th:text="${loginUser != null ? loginUser.name + ' さん' : '管理者'}">管理者 さん</span>
+      <a th:href="@{/logout}">ログアウト</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h1>管理者メニュー</h1>
+    <div class="grid">
+      <a class="card" th:href="@{/admin/users}">
+        <div class="ic">👥</div><div class="ttl">社員管理 <span class="uc">701</span></div>
+        <div class="desc">社員の追加・編集・削除・パスワードリセット・利用制限</div>
+      </a>
+      <a class="card" th:href="@{/admin/categories}">
+        <div class="ic">🗂️</div><div class="ttl">カテゴリ管理 <span class="uc">703</span></div>
+        <div class="desc">物品カテゴリの追加・編集・削除</div>
+      </a>
+      <a class="card" th:href="@{/admin/ngwords}">
+        <div class="ic">🚫</div><div class="ttl">NGキーワード管理 <span class="uc">706</span></div>
+        <div class="desc">NGキーワードの登録・編集・削除・有効/無効</div>
+      </a>
+      <a class="card" th:href="@{/admin/monitor}">
+        <div class="ic">🔍</div><div class="ttl">不適切コンテンツ監視 <span class="uc">705</span></div>
+        <div class="desc">NGキーワードによる物品・メッセージ監視と削除</div>
+      </a>
+      <a class="card" th:href="@{/admin/statistics}">
+        <div class="ic">📊</div><div class="ttl">統計情報 <span class="uc">710</span></div>
+        <div class="desc">出品数・成約数・成約率・カテゴリ別・時系列</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

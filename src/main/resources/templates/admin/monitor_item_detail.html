@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物品詳細（監視）｜フリマ社内システム</title>
+  <style>
+    body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:#f4f6fa;color:#1f2733;}
+    .wrap{max-width:600px;margin:0 auto;padding:24px;}
+    h1{font-size:20px;}
+    .nav{font-size:13px;margin-bottom:12px;}.nav a{color:#1f6feb;text-decoration:none;}
+    .card{background:#fff;border:1px solid #dfe3eb;border-radius:12px;padding:20px;}
+    .row{display:flex;padding:8px 0;border-bottom:1px solid #eef1f5;font-size:14px;}
+    .row .k{width:120px;color:#6b7480;}
+    .btn{border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;background:#d1242f;color:#fff;}
+    .actions{margin-top:16px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav"><a th:href="@{/admin/monitor}">← 監視トップ</a></div>
+    <h1>物品詳細</h1>
+    <div class="card">
+      <div class="row"><div class="k">物品ID</div><div th:text="${item.item_id}">1</div></div>
+      <div class="row"><div class="k">商品名</div><div th:text="${item.name}">商品名</div></div>
+      <div class="row"><div class="k">説明</div><div th:text="${item.description}">説明</div></div>
+      <div class="row"><div class="k">出品者ID</div><div th:text="${item.user_id}">26001</div></div>
+      <div class="row"><div class="k">状態</div><div th:text="${item.status}">出品中</div></div>
+      <div class="row"><div class="k">価格</div><div th:text="${item.price}">0</div></div>
+      <div class="actions">
+        <form method="post" th:action="@{/admin/monitor/items/{id}/delete(id=${item.item_id})}"
+              onsubmit="return confirm('物品を削除しますか？');">
+          <button class="btn" type="submit">この物品を削除</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

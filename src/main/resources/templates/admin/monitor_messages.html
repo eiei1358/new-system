@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>不適切メッセージの監視｜フリマ社内システム</title>
+  <style>
+    body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:#f4f6fa;color:#1f2733;}
+    .wrap{max-width:1000px;margin:0 auto;padding:24px;}
+    h1{font-size:20px;}
+    .nav{font-size:13px;margin-bottom:12px;}.nav a{color:#1f6feb;text-decoration:none;}
+    .btn{border:1px solid #cdd4df;background:#fff;border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;text-decoration:none;color:#1f2733;}
+    .btn.danger{background:#ffeef0;border-color:#f5c2c7;color:#d1242f;}
+    table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dfe3eb;border-radius:10px;overflow:hidden;}
+    th{background:#f7f9fc;text-align:left;font-size:12px;color:#6b7480;padding:9px 12px;border-bottom:1px solid #dfe3eb;}
+    td{padding:9px 12px;border-bottom:1px solid #eef1f5;font-size:13px;}
+    form.inline{display:inline;}
+    .empty{color:#6b7480;font-size:13px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav"><a th:href="@{/admin/monitor}">← 監視トップ</a></div>
+    <h1>不適切なメッセージの候補</h1>
+    <div class="empty" th:if="${#lists.isEmpty(messages)}">該当するメッセージはありません。</div>
+    <table th:unless="${#lists.isEmpty(messages)}">
+      <thead><tr><th>メッセージID</th><th>本文</th><th>送信者ID</th><th>受信者ID</th><th>操作</th></tr></thead>
+      <tbody>
+        <tr th:each="m : ${messages}">
+          <td th:text="${m.messageId}">1</td>
+          <td th:text="${m.content}">本文</td>
+          <td th:text="${m.senderId}">26002</td>
+          <td th:text="${m.receiverId}">26001</td>
+          <td>
+            <a class="btn" th:href="@{/admin/monitor/messages/{id}(id=${m.messageId})}">詳細</a>
+            <form class="inline" method="post" th:action="@{/admin/monitor/messages/{id}/delete(id=${m.messageId})}"
+                  onsubmit="return confirm('メッセージを削除しますか？');">
+              <button class="btn danger" type="submit">削除</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

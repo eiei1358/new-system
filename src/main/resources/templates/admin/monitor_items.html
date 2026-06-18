@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>不適切物品の監視｜フリマ社内システム</title>
+  <style>
+    body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:#f4f6fa;color:#1f2733;}
+    .wrap{max-width:1000px;margin:0 auto;padding:24px;}
+    h1{font-size:20px;}
+    .nav{font-size:13px;margin-bottom:12px;}.nav a{color:#1f6feb;text-decoration:none;}
+    .btn{border:1px solid #cdd4df;background:#fff;border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;text-decoration:none;color:#1f2733;}
+    .btn.danger{background:#ffeef0;border-color:#f5c2c7;color:#d1242f;}
+    table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dfe3eb;border-radius:10px;overflow:hidden;}
+    th{background:#f7f9fc;text-align:left;font-size:12px;color:#6b7480;padding:9px 12px;border-bottom:1px solid #dfe3eb;}
+    td{padding:9px 12px;border-bottom:1px solid #eef1f5;font-size:13px;}
+    form.inline{display:inline;}
+    .empty{color:#6b7480;font-size:13px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav"><a th:href="@{/admin/monitor}">← 監視トップ</a></div>
+    <h1>不適切な物品の候補</h1>
+    <div class="empty" th:if="${#lists.isEmpty(items)}">該当する物品はありません。</div>
+    <table th:unless="${#lists.isEmpty(items)}">
+      <thead><tr><th>物品ID</th><th>商品名</th><th>説明</th><th>出品者ID</th><th>操作</th></tr></thead>
+      <tbody>
+        <tr th:each="item : ${items}">
+          <td th:text="${item.item_id}">1</td>
+          <td th:text="${item.name}">商品名</td>
+          <td th:text="${item.description}">説明</td>
+          <td th:text="${item.user_id}">26001</td>
+          <td>
+            <a class="btn" th:href="@{/admin/monitor/items/{id}(id=${item.item_id})}">詳細</a>
+            <form class="inline" method="post" th:action="@{/admin/monitor/items/{id}/delete(id=${item.item_id})}"
+                  onsubmit="return confirm('物品を削除しますか？');">
+              <button class="btn danger" type="submit">削除</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

@@ -1,0 +1,159 @@
+package com.example.demo.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.mail.MailException;
+import org.springframework.stereotype.Service;
+
+import com.example.demo.entity.Users;
+import com.example.demo.repository.UsersRepository;
+
+/**
+ * 社員情報管理サービス（/admin/users）。
+ * <p>
+ * 既存の共有エンティティ {@link Users}（snake_case・item-101 担当作成）と
+ * 既存 {@link UsersRepository} を利用する。重複エンティティ／リポジトリは作成しない。
+ * </p>
+ * <p>
+ * パスワードは必ず {@link TemporaryPasswordService} 経由でランダム生成＋暗号化する
+ * （固定パスワード {@code "pass"} の使用は禁止）。
+ * </p>
+ *
+ * @author 管理者統合担当
+ */
+@Service
+public class AdminUserService {
+
+	/** 状態：有効 */
+	public static final String STATUS_ACTIVE = "有効";
+	/** 状態：無効（アカウント無効化／利用制限。701 schema では status 列を共用） */
+	public static final String STATUS_INACTIVE = "無効";
+
+	private static final Logger log = LoggerFactory.getLogger(AdminUserService.class);
+
+	private final UsersRepository usersRepository;
+	private final TemporaryPasswordService temporaryPasswordService;
+	private final MailService mailService;
+
+	public AdminUserService(UsersRepository usersRepository,
+			TemporaryPasswordService temporaryPasswordService,
+			MailService mailService) {
+		this.usersRepository = usersRepository;
+		this.temporaryPasswordService = temporaryPasswordService;
+		this.mailService = mailService;
+	}
+
+	/** 社員一覧。 */
+	public List<Users> findAll() {
+		return usersRepository.findAll();
+	}
+
+	/** 1件取得。 */
+	public Users findById(Integer id) {
+		return usersRepository.findById(id).orElseThrow();
+	}
+
+	/**
+	 * 社員を新規登録する。仮パスワードをランダム生成・暗号化して保存し、メール通知する。
+	 *
+	 * @return 発行した平文の仮パスワード（画面表示用）
+	 */
+	public String create(String name, String email, String role, String department) {
+		String tempPassword = temporaryPasswordService.generate();
+
+		Users user = new Users();
+		user.setName(name);
+		user.setEmail(email);
+		user.setPassword(temporaryPasswordService.encode(tempPassword));
+		user.setRole(role);
+		user.setDepartment(department);
+		user.setStatus(STATUS_ACTIVE);
+		user.setCreated_at(LocalDateTime.now());
+		user.setIcon_url(null);
+		user.setTemporary_password(true);
+		user.setPassword_updated_at(LocalDateTime.now());
+
+		usersRepository.save(user);
+
+		notifyTemporaryPassword(email, name, tempPassword);
+		return tempPassword;
+	}
+
+	/** 社員情報を更新する（パスワードは変更しない）。 */
+	public void update(Integer id, String name, String email,
+			String role, String department, String status) {
+		Users user = findById(id);
+		user.setName(name);
+		user.setEmail(email);
+		user.setRole(role);
+		user.setDepartment(department);
+		user.setStatus(status);
+		usersRepository.save(user);
+	}
+
+	/** 社員を削除する。 */
+	public void delete(Integer id) {
+		usersRepository.deleteById(id);
+	}
+
+	/**
+	 * パスワードをリセットする（要件 UC003/702）。
+	 * <ul>
+	 *   <li>ランダムな仮パスワードを生成し、暗号化して保存</li>
+	 *   <li>temporary_password を true に</li>
+	 *   <li>password_updated_at を現在日時に</li>
+	 *   <li>status を「有効」に戻す（アカウント無効化の解除を兼ねる）</li>
+	 * </ul>
+	 *
+	 * @return 発行した平文の仮パスワード（画面表示用）
+	 */
+	public String resetPassword(Integer id) {
+		Users user = findById(id);
+
+		String tempPassword = temporaryPasswordService.generate();
+		user.setPassword(temporaryPasswordService.encode(tempPassword));
+		user.setTemporary_password(true);
+		user.setPassword_updated_at(LocalDateTime.now());
+		user.setStatus(STATUS_ACTIVE);
+		// NOTE: 701 の Users にはログイン失敗回数の項目が無いためリセット対象なし。
+		//       将来 login_fail_count を追加した場合はここで 0 に戻すこと。
+
+		usersRepository.save(user);
+
+		notifyTemporaryPassword(user.getEmail(), user.getName(), tempPassword);
+		return tempPassword;
+	}
+
+	/**
+	 * 仮パスワードのメール通知。
+	 * <p>
+	 * メール基盤（SMTP）が未設定／到達不能でも管理者操作（登録・リセット）を失敗させないよう、
+	 * 送信失敗は警告ログに記録して処理を継続する（要件「メール未実装時はログ出力で代替」）。
+	 * </p>
+	 */
+	private void notifyTemporaryPassword(String email, String name, String tempPassword) {
+		try {
+			mailService.sendTemporaryPasswordMail(email, name, tempPassword);
+		} catch (MailException e) {
+			// TODO: メール基盤の整備後はリトライ／通知キュー等に置き換える。
+			log.warn("仮パスワード通知メールの送信に失敗しました（処理は継続します）: to={}", email, e);
+		}
+	}
+
+	/** 利用制限（status を「無効」にする）。 */
+	public void restrict(Integer id) {
+		Users user = findById(id);
+		user.setStatus(STATUS_INACTIVE);
+		usersRepository.save(user);
+	}
+
+	/** 利用制限解除（status を「有効」に戻す）。 */
+	public void unrestrict(Integer id) {
+		Users user = findById(id);
+		user.setStatus(STATUS_ACTIVE);
+		usersRepository.save(user);
+	}
+}
