@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.service.AdminUserService;
@@ -35,11 +36,9 @@ public class AdminUserController {
 		return "admin/users";
 	}
 
-	/** 社員追加フォーム。 */
 	@GetMapping("/admin/users/new")
 	public String newForm(Model model) {
-		model.addAttribute("mode", "create");
-		return "admin/user_form";
+		return "admin/user_create";
 	}
 
 	/** 社員追加処理（仮パスワードをランダム生成・暗号化して保存）。 */
@@ -107,6 +106,18 @@ public class AdminUserController {
 	public String unrestrict(@PathVariable Integer id, RedirectAttributes ra) {
 		adminUserService.unrestrict(id);
 		ra.addFlashAttribute("message", "利用制限を解除（有効）にしました。");
+		return "redirect:/admin/users";
+	}
+
+	@PostMapping("/admin/users/csv")
+	public String uploadCsv(@RequestParam("file") MultipartFile file,
+			RedirectAttributes ra) {
+
+		int count = adminUserService.importCsv(file);
+
+		ra.addFlashAttribute("message",
+				count + "件の社員をCSV登録しました。仮パスワードをメール通知しました。");
+
 		return "redirect:/admin/users";
 	}
 }

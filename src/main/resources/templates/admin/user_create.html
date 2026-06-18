@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>社員新規登録</title>
+</head>
+<body>
+ 
+<h1>社員新規登録</h1>
+ 
+<h2>個別登録</h2>
+ 
+<form th:action="@{/admin/users/create}" method="post">
+<p>氏名：<input type="text" name="name" required></p>
+<p>メール：<input type="email" name="email" required></p>
+<p>部署：<input type="text" name="department"></p>
+ 
+    <p>
+        権限：
+<select name="role">
+<option value="0">社員</option>
+<option value="1">管理者</option>
+</select>
+</p>
+ 
+    <button type="submit">個別登録</button>
+</form>
+ 
+<hr>
+ 
+<h2>CSV一括登録</h2>
+ 
+<form th:action="@{/admin/users/csv}" method="post" enctype="multipart/form-data">
+<p>
+        CSVファイル：
+<input type="file" name="file" accept=".csv" required>
+</p>
+ 
+    <button type="submit">CSVアップロード</button>
+</form>
+ 
+<p>
+<a th:href="@{/admin/users}">社員管理画面へ戻る</a>
+</p>
+ 
+</body>
+</html>

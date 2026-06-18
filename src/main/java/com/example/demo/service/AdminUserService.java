@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -7,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.entity.Users;
 import com.example.demo.repository.UsersRepository;
@@ -77,7 +81,7 @@ public class AdminUserService {
 		user.setStatus(STATUS_ACTIVE);
 		user.setCreated_at(now);
 		user.setIcon_url(null);
-		user.setLogin_at(now);            // login_at は NOT NULL
+		user.setLogin_at(now); // login_at は NOT NULL
 		user.setTemporary_password(true);
 		user.setLast_password_change(now);
 
@@ -160,5 +164,51 @@ public class AdminUserService {
 		Users user = findById(id);
 		user.setStatus(STATUS_ACTIVE);
 		usersRepository.save(user);
+	}
+
+	public int importCsv(MultipartFile file) {
+		int count = 0;
+
+		try (BufferedReader reader = new BufferedReader(
+				new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+
+			String line;
+			boolean firstLine = true;
+
+			while ((line = reader.readLine()) != null) {
+
+				if (firstLine) {
+					firstLine = false;
+					continue;
+				}
+
+				if (line.isBlank()) {
+					continue;
+				}
+
+				String[] cols = line.split(",");
+
+				if (cols.length < 4) {
+					continue;
+				}
+
+				String name = cols[1].trim();
+				String department = cols[2].trim();
+				String email = cols[3].trim();
+
+				if (usersRepository.findByEmail(email).isPresent()) {
+					continue;
+				}
+
+				create(name, email, 0, department);
+
+				count++;
+			}
+
+		} catch (Exception e) {
+			throw new RuntimeException("CSV登録に失敗しました", e);
+		}
+
+		return count;
 	}
 }
