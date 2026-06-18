@@ -46,9 +46,9 @@ public class AuthServiceMock implements AuthService {
 		employee.setName("山田 太郎");
 		employee.setEmail("user@example.com");
 		employee.setPassword("user123");
-		employee.setRole("社員");
+		employee.setRole(0);   // 0:社員
 		employee.setDepartment("開発部");
-		employee.setStatus("有効");
+		employee.setStatus(0); // 0:有効
 		employee.setCreated_at(LocalDateTime.now());
 		employee.setIcon_url(null);
 		dummyUsers.add(employee);
@@ -59,9 +59,9 @@ public class AuthServiceMock implements AuthService {
 		admin.setName("管理者 花子");
 		admin.setEmail("admin@example.com");
 		admin.setPassword("admin123");
-		admin.setRole("管理者");
+		admin.setRole(1);   // 1:管理者
 		admin.setDepartment("管理部");
-		admin.setStatus("有効");
+		admin.setStatus(0); // 0:有効
 		admin.setCreated_at(LocalDateTime.now());
 		admin.setIcon_url(null);
 		dummyUsers.add(admin);

@@ -27,10 +27,10 @@ import com.example.demo.repository.UsersRepository;
 @Service
 public class AdminUserService {
 
-	/** 状態：有効 */
-	public static final String STATUS_ACTIVE = "有効";
-	/** 状態：無効（アカウント無効化／利用制限。701 schema では status 列を共用） */
-	public static final String STATUS_INACTIVE = "無効";
+	/** 状態：有効（0） */
+	public static final int STATUS_ACTIVE = 0;
+	/** 状態：無効（1。アカウント無効化／利用制限で status 列を共用） */
+	public static final int STATUS_INACTIVE = 1;
 
 	private static final Logger log = LoggerFactory.getLogger(AdminUserService.class);
 
@@ -61,20 +61,25 @@ public class AdminUserService {
 	 *
 	 * @return 発行した平文の仮パスワード（画面表示用）
 	 */
-	public String create(String name, String email, String role, String department) {
+	public String create(String name, String email, Integer role, String department) {
 		String tempPassword = temporaryPasswordService.generate();
 
+		LocalDateTime now = LocalDateTime.now();
+
 		Users user = new Users();
+		// user_id は自動採番されない（社員番号）。現在の最大値+1で採番する。
+		user.setUser_id(usersRepository.findMaxUserId() + 1);
 		user.setName(name);
 		user.setEmail(email);
 		user.setPassword(temporaryPasswordService.encode(tempPassword));
 		user.setRole(role);
 		user.setDepartment(department);
 		user.setStatus(STATUS_ACTIVE);
-		user.setCreated_at(LocalDateTime.now());
+		user.setCreated_at(now);
 		user.setIcon_url(null);
+		user.setLogin_at(now);            // login_at は NOT NULL
 		user.setTemporary_password(true);
-		user.setPassword_updated_at(LocalDateTime.now());
+		user.setLast_password_change(now);
 
 		usersRepository.save(user);
 
@@ -84,7 +89,7 @@ public class AdminUserService {
 
 	/** 社員情報を更新する（パスワードは変更しない）。 */
 	public void update(Integer id, String name, String email,
-			String role, String department, String status) {
+			Integer role, String department, Integer status) {
 		Users user = findById(id);
 		user.setName(name);
 		user.setEmail(email);
@@ -116,9 +121,9 @@ public class AdminUserService {
 		String tempPassword = temporaryPasswordService.generate();
 		user.setPassword(temporaryPasswordService.encode(tempPassword));
 		user.setTemporary_password(true);
-		user.setPassword_updated_at(LocalDateTime.now());
+		user.setLast_password_change(LocalDateTime.now());
 		user.setStatus(STATUS_ACTIVE);
-		// NOTE: 701 の Users にはログイン失敗回数の項目が無いためリセット対象なし。
+		// NOTE: 配布スキーマ(フリマsql4)の users にはログイン失敗回数の項目が無いためリセット対象なし。
 		//       将来 login_fail_count を追加した場合はここで 0 に戻すこと。
 
 		usersRepository.save(user);

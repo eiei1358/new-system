@@ -42,7 +42,7 @@ public class AdminNgKeywordController {
 	/** 追加処理。 */
 	@PostMapping("/admin/ngwords/create")
 	public String create(@RequestParam String keyword,
-			@RequestParam String type,
+			@RequestParam Integer type,
 			RedirectAttributes ra) {
 		adminNgKeywordService.create(keyword, type);
 		ra.addFlashAttribute("message", "NGキーワードを登録しました。");
@@ -61,7 +61,7 @@ public class AdminNgKeywordController {
 	@PostMapping("/admin/ngwords/{id}/update")
 	public String update(@PathVariable Integer id,
 			@RequestParam String keyword,
-			@RequestParam String type,
+			@RequestParam Integer type,
 			RedirectAttributes ra) {
 		adminNgKeywordService.update(id, keyword, type);
 		ra.addFlashAttribute("message", "NGキーワードを更新しました。");

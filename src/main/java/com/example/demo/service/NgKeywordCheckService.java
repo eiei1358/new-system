@@ -24,14 +24,14 @@ import com.example.demo.repository.NgKeywordRepository;
 @Service
 public class NgKeywordCheckService {
 
-	/** 種別：物品 */
-	public static final String TYPE_ITEM = "商品";
-	/** 種別：メッセージ */
-	public static final String TYPE_MESSAGE = "メッセージ";
-	/** 種別：共通 */
-	public static final String TYPE_COMMON = "共通";
-	/** 状態：有効 */
-	public static final String STATUS_ACTIVE = "有効";
+	/** 種別：物品（0） */
+	public static final int TYPE_ITEM = 0;
+	/** 種別：メッセージ（1） */
+	public static final int TYPE_MESSAGE = 1;
+	/** 種別：共通（2） */
+	public static final int TYPE_COMMON = 2;
+	/** 状態：有効（0） */
+	public static final int STATUS_ACTIVE = 0;
 
 	private final NgKeywordRepository ngKeywordRepository;
 
@@ -57,8 +57,9 @@ public class NgKeywordCheckService {
 	/**
 	 * 指定種別＋共通の、有効なNGキーワードを取得する。
 	 */
-	private List<NgKeywords> activeWordsFor(String type) {
-		List<NgKeywords> typed = ngKeywordRepository.findByTypeAndStatus(type, STATUS_ACTIVE);
+	private List<NgKeywords> activeWordsFor(int type) {
+		List<NgKeywords> typed = new java.util.ArrayList<>(
+				ngKeywordRepository.findByTypeAndStatus(type, STATUS_ACTIVE));
 		typed.addAll(ngKeywordRepository.findByTypeAndStatus(TYPE_COMMON, STATUS_ACTIVE));
 		return typed;
 	}

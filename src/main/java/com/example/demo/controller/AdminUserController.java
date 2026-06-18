@@ -46,7 +46,7 @@ public class AdminUserController {
 	@PostMapping("/admin/users/create")
 	public String create(@RequestParam String name,
 			@RequestParam String email,
-			@RequestParam String role,
+			@RequestParam Integer role,
 			@RequestParam String department,
 			RedirectAttributes ra) {
 		String tempPassword = adminUserService.create(name, email, role, department);
@@ -68,9 +68,9 @@ public class AdminUserController {
 	public String update(@PathVariable Integer id,
 			@RequestParam String name,
 			@RequestParam String email,
-			@RequestParam String role,
+			@RequestParam Integer role,
 			@RequestParam String department,
-			@RequestParam String status,
+			@RequestParam Integer status,
 			RedirectAttributes ra) {
 		adminUserService.update(id, name, email, role, department, status);
 		ra.addFlashAttribute("message", "社員情報を更新しました。");

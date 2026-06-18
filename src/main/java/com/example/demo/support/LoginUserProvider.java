@@ -44,12 +44,12 @@ public class LoginUserProvider {
         }
         // TODO: 並行開発中のログイン機能と結合する。以下はダミー（一般社員）。
         Users dummy = new Users();
-        dummy.setUser_id(1);
+        dummy.setUser_id(26001);
         dummy.setName("テスト 太郎");
-        dummy.setEmail("taro@example.co.jp");
-        dummy.setRole("社員");
+        dummy.setEmail("taro@sample.com");
+        dummy.setRole(0);       // 0:社員
         dummy.setDepartment("開発部");
-        dummy.setStatus("有効");
+        dummy.setStatus(0);     // 0:有効
         dummy.setIcon_url(null);
         return dummy;
     }

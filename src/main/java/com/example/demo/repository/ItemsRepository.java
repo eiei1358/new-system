@@ -30,7 +30,7 @@ public interface ItemsRepository extends JpaRepository<Items, Integer> {
      * @return 条件に一致する物品リスト（0件の場合は空リスト）
      */
     @Query("SELECT i FROM Items i WHERE i.status = :status ORDER BY i.created_at DESC")
-    List<Items> findByStatusOrderByCreatedAtDesc(@Param("status") String status);
+    List<Items> findByStatusOrderByCreatedAtDesc(@Param("status") Integer status);
 
     /**
      * 物品一覧画面（item-101）の検索条件で物品を取得する。
@@ -47,7 +47,7 @@ public interface ItemsRepository extends JpaRepository<Items, Integer> {
             + "     OR i.description LIKE CONCAT('%', :keyword, '%')) "
             + "AND (:category_id IS NULL OR i.category_id = :category_id) "
             + "ORDER BY i.created_at DESC")
-    List<Items> search(@Param("status") String status,
+    List<Items> search(@Param("status") Integer status,
                        @Param("keyword") String keyword,
                        @Param("category_id") Integer category_id);
 }

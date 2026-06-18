@@ -42,18 +42,18 @@
         <tr th:each="kw : ${keywords}">
           <td th:text="${kw.keywordId}">1</td>
           <td th:text="${kw.keyword}">禁止ワード</td>
-          <td th:text="${kw.type}">共通</td>
+          <td th:text="${kw.type == 0 ? '物品' : (kw.type == 1 ? 'メッセージ' : '共通')}">共通</td>
           <td>
-            <span class="badge" th:classappend="${kw.status == '有効'} ? ' on' : ' off'" th:text="${kw.status}">有効</span>
+            <span class="badge" th:classappend="${kw.status == 0} ? ' on' : ' off'" th:text="${kw.status == 0 ? '有効' : '無効'}">有効</span>
           </td>
           <td th:text="${kw.createdAt}">-</td>
           <td>
             <div class="actions">
               <a class="btn" th:href="@{/admin/ngwords/{id}/edit(id=${kw.keywordId})}">編集</a>
-              <form class="inline" method="post" th:if="${kw.status == '有効'}" th:action="@{/admin/ngwords/{id}/disable(id=${kw.keywordId})}">
+              <form class="inline" method="post" th:if="${kw.status == 0}" th:action="@{/admin/ngwords/{id}/disable(id=${kw.keywordId})}">
                 <button class="btn" type="submit">無効化</button>
               </form>
-              <form class="inline" method="post" th:if="${kw.status != '有効'}" th:action="@{/admin/ngwords/{id}/enable(id=${kw.keywordId})}">
+              <form class="inline" method="post" th:if="${kw.status != 0}" th:action="@{/admin/ngwords/{id}/enable(id=${kw.keywordId})}">
                 <button class="btn" type="submit">有効化</button>
               </form>
               <form class="inline" method="post" th:action="@{/admin/ngwords/{id}/delete(id=${kw.keywordId})}"

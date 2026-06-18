@@ -44,13 +44,13 @@ public class NgKeywords {
 	@Column(name = "keyword")
 	private String keyword;
 
-	/** 種別（商品／メッセージ／共通） */
+	/** 種別（0:物品 / 1:メッセージ / 2:共通） */
 	@Column(name = "type")
-	private String type;
+	private Integer type;
 
-	/** 状態（有効／無効） */
+	/** 状態（0:有効 / 1:無効） */
 	@Column(name = "status")
-	private String status;
+	private Integer status;
 
 	/** 作成日時 */
 	@Column(name = "created_at")

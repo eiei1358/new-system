@@ -17,10 +17,10 @@ import com.example.demo.repository.NgKeywordRepository;
 @Service
 public class AdminNgKeywordService {
 
-	/** 状態：有効 */
-	public static final String STATUS_ACTIVE = "有効";
-	/** 状態：無効 */
-	public static final String STATUS_INACTIVE = "無効";
+	/** 状態：有効（0） */
+	public static final int STATUS_ACTIVE = 0;
+	/** 状態：無効（1） */
+	public static final int STATUS_INACTIVE = 1;
 
 	private final NgKeywordRepository ngKeywordRepository;
 
@@ -38,8 +38,8 @@ public class AdminNgKeywordService {
 		return ngKeywordRepository.findById(id).orElseThrow();
 	}
 
-	/** 登録（初期状態＝有効）。 */
-	public void create(String keyword, String type) {
+	/** 登録（初期状態＝有効）。type は 0物品/1メッセージ/2共通。 */
+	public void create(String keyword, Integer type) {
 		NgKeywords kw = new NgKeywords();
 		kw.setKeyword(keyword);
 		kw.setType(type);
@@ -49,7 +49,7 @@ public class AdminNgKeywordService {
 	}
 
 	/** 編集（キーワード・種別を更新）。 */
-	public void update(Integer id, String keyword, String type) {
+	public void update(Integer id, String keyword, Integer type) {
 		NgKeywords kw = findById(id);
 		kw.setKeyword(keyword);
 		kw.setType(type);

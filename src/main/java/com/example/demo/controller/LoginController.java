@@ -62,7 +62,7 @@ public class LoginController {
 			return "login";
 		}
 
-		if (!"有効".equals(user.getStatus())) {
+		if (user.getStatus() == null || user.getStatus() != 0) {
 			model.addAttribute("error", "このアカウントは無効です。");
 			return "login";
 		}
@@ -73,7 +73,7 @@ public class LoginController {
 			return "redirect:/change-password";
 		}
 
-		if ("管理者".equals(user.getRole())) {
+		if (user.isAdmin()) {
 			return "redirect:/admin/dashboard";
 		}
 
@@ -117,13 +117,13 @@ public class LoginController {
 
 		user.setPassword(passwordEncoder.encode(newPassword));
 		user.setTemporary_password(false);
-		user.setPassword_updated_at(LocalDateTime.now());
+		user.setLast_password_change(LocalDateTime.now());
 
 		usersRepository.save(user);
 
 		session.setAttribute(LoginUserProvider.SESSION_KEY_LOGIN_USER, user);
 
-		if ("管理者".equals(user.getRole())) {
+		if (user.isAdmin()) {
 			return "redirect:/admin/dashboard";
 		}
 
@@ -151,7 +151,7 @@ public class LoginController {
 
 		user.setPassword(passwordEncoder.encode(tempPassword));
 		user.setTemporary_password(true);
-		user.setPassword_updated_at(LocalDateTime.now());
+		user.setLast_password_change(LocalDateTime.now());
 
 		usersRepository.save(user);
 
@@ -171,11 +171,11 @@ public class LoginController {
 			return true;
 		}
 
-		if (user.getPassword_updated_at() == null) {
+		if (user.getLast_password_change() == null) {
 			return true;
 		}
 
-		return user.getPassword_updated_at()
+		return user.getLast_password_change()
 				.isBefore(LocalDateTime.now().minusMonths(3));
 	}
 

@@ -31,10 +31,15 @@ import com.example.demo.service.ItemListService;
 @Service
 public class ItemListServiceImpl implements ItemListService {
 
-    /** 形式（type）の定数：無償 */
-    private static final String TYPE_FREE = "無償";
-    /** 形式（type）の定数：オークション方式 */
-    private static final String TYPE_AUCTION = "オークション";
+    /** 形式（type）の定数：無償（0） */
+    private static final int TYPE_FREE = 0;
+    /** 形式（type）の定数：オークション方式（2） */
+    private static final int TYPE_AUCTION = 2;
+
+    /** 商品の状態コード→表示ラベル（0:新品/1:新品同様/2:中古/3:ジャンク） */
+    private static final String[] CONDITION_LABELS = {"新品", "新品同様", "中古", "ジャンク"};
+    /** 出品状態コード→表示ラベル（0:出品中/1:成約済み/2:譲渡完了） */
+    private static final String[] STATUS_LABELS = {"出品中", "成約済み", "譲渡完了"};
 
     private final ItemsRepository itemsRepository;
     private final CategoriesRepository categoriesRepository;
@@ -61,7 +66,7 @@ public class ItemListServiceImpl implements ItemListService {
     @Override
     public List<ItemSummaryDto> findItems(ItemSearchForm form) {
         // 「すべて」を表す空文字は null に正規化（リポジトリ側で「絞り込まない」と解釈される）
-        String status = isBlank(form.getStatus()) ? null : form.getStatus();
+        Integer status = toStatusCode(form.getStatus());
         String keyword = isBlank(form.getKeyword()) ? null : form.getKeyword().trim();
         Integer categoryId = form.getCategory_id();
 
@@ -116,9 +121,9 @@ public class ItemListServiceImpl implements ItemListService {
                 .item_id(item.getItem_id())
                 .name(item.getName())
                 .categoryName(categoryName)
-                .condition(item.getCondition())
+                .condition(label(CONDITION_LABELS, item.getCondition()))
                 .priceLabel(buildPriceLabel(item))
-                .status(item.getStatus())
+                .status(label(STATUS_LABELS, item.getStatus()))
                 .remainingDays(remainingDays)
                 .expired(item.isExpired())
                 .thumbnailUrl(thumbnailUrl)
@@ -136,10 +141,11 @@ public class ItemListServiceImpl implements ItemListService {
      * @return 価格表示ラベル
      */
     private String buildPriceLabel(Items item) {
-        if (TYPE_FREE.equals(item.getType())) {
+        Integer type = item.getType();
+        if (type != null && type == TYPE_FREE) {
             return "無償";
         }
-        if (TYPE_AUCTION.equals(item.getType())) {
+        if (type != null && type == TYPE_AUCTION) {
             return "オークション";
         }
         // 有償（その他）
@@ -147,6 +153,29 @@ public class ItemListServiceImpl implements ItemListService {
             return "応談可";
         }
         return String.format("¥%,d", item.getPrice().longValue());
+    }
+
+    /** コード→ラベル変換（範囲外・null は空文字）。 */
+    private String label(String[] labels, Integer code) {
+        if (code == null || code < 0 || code >= labels.length) {
+            return "";
+        }
+        return labels[code];
+    }
+
+    /**
+     * 検索フォームの状態文字列を整数コードに正規化する。
+     * 数値文字列ならそのコード、空・非数値（「すべて」等）なら null（絞り込まない）。
+     */
+    private Integer toStatusCode(String status) {
+        if (isBlank(status)) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(status.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /**

@@ -20,11 +20,11 @@ import com.example.demo.entity.NgKeywords;
 @Repository
 public interface NgKeywordRepository extends JpaRepository<NgKeywords, Integer> {
 
-	/** 状態（"有効"／"無効"）で取得する。 */
-	List<NgKeywords> findByStatus(String status);
+	/** 状態（0:有効 / 1:無効）で取得する。 */
+	List<NgKeywords> findByStatus(Integer status);
 
-	/** 種別＋状態で取得する。 */
-	List<NgKeywords> findByTypeAndStatus(String type, String status);
+	/** 種別（0物品/1メッセージ/2共通）＋状態（0有効/1無効）で取得する。 */
+	List<NgKeywords> findByTypeAndStatus(Integer type, Integer status);
 
 	/** キーワードIDの昇順で全件取得する（一覧表示用）。 */
 	List<NgKeywords> findAllByOrderByKeywordIdAsc();

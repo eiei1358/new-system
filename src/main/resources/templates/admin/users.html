@@ -55,9 +55,9 @@
           <td th:text="${user.user_id}">1</td>
           <td th:text="${user.name}">氏名</td>
           <td th:text="${user.email}">mail</td>
-          <td th:text="${user.role}">社員</td>
+          <td th:text="${user.role == 1 ? '管理者' : '社員'}">社員</td>
           <td th:text="${user.department}">部署</td>
-          <td th:text="${user.status}">有効</td>
+          <td th:text="${user.status == 0 ? '有効' : '無効'}">有効</td>
           <td>
             <div class="actions">
               <a class="btn sm" th:href="@{/admin/users/{id}/edit(id=${user.user_id})}">編集</a>

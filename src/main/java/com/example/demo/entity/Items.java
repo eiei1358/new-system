@@ -48,21 +48,21 @@ public class Items {
     @Column(name = "description")
     private String description;
 
-    /** 商品の状態（新品/新品同様/中古/ジャンク 等） */
+    /** 商品の状態（0:新品 / 1:新品同様 / 2:中古 / 3:ジャンク） */
     @Column(name = "condition")
-    private String condition;
+    private Integer condition;
 
     /** 価格 */
     @Column(name = "price")
     private Double price;
 
-    /** 形式（無償/有償/オークション 等） */
+    /** 形式（0:無償 / 1:有償 / 2:オークション） */
     @Column(name = "type")
-    private String type;
+    private Integer type;
 
-    /** 出品状態（出品中/成約済み/譲渡完了 等） */
+    /** 出品状態（0:出品中 / 1:成約 / 2:譲渡完了） */
     @Column(name = "status")
-    private String status;
+    private Integer status;
 
     /** カテゴリID（categories.category_id） */
     @Column(name = "category_id")
@@ -75,6 +75,10 @@ public class Items {
     /** 作成日時 */
     @Column(name = "created_at")
     private LocalDateTime created_at;
+
+    /** 受け取り場所（0:神田 / 1:横浜） */
+    @Column(name = "place")
+    private Integer place;
 
     /**
      * 期限切れ判定。

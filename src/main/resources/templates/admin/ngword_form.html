@@ -25,9 +25,9 @@
         <label>NGキーワード</label><input type="text" name="keyword" required>
         <label>種別</label>
         <select name="type">
-          <option value="共通">共通</option>
-          <option value="商品">商品</option>
-          <option value="メッセージ">メッセージ</option>
+          <option value="2">共通</option>
+          <option value="0">物品</option>
+          <option value="1">メッセージ</option>
         </select>
         <div class="actions">
           <button class="btn" type="submit">登録</button>
@@ -39,9 +39,9 @@
         <label>NGキーワード</label><input type="text" name="keyword" th:value="${keyword.keyword}" required>
         <label>種別</label>
         <select name="type">
-          <option value="共通" th:selected="${keyword.type == '共通'}">共通</option>
-          <option value="商品" th:selected="${keyword.type == '商品'}">商品</option>
-          <option value="メッセージ" th:selected="${keyword.type == 'メッセージ'}">メッセージ</option>
+          <option value="2" th:selected="${keyword.type == 2}">共通</option>
+          <option value="0" th:selected="${keyword.type == 0}">物品</option>
+          <option value="1" th:selected="${keyword.type == 1}">メッセージ</option>
         </select>
         <div class="actions">
           <button class="btn" type="submit">更新</button>

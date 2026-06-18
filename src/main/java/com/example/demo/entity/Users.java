@@ -4,8 +4,6 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -16,12 +14,18 @@ import lombok.NoArgsConstructor;
 /**
  * 社員（ユーザ）エンティティ。
  * <p>
- * 【重要 / 共有コントラクト】本クラスはチーム共有のクラス設計書（users.csv）に基づく定義です。
- * クラス名・プロパティ名・型は1文字も変更してはいけません。既に他メンバーが生成済みの場合は
- * そちらを正とし、本ファイルは重複生成しないでください。
+ * 配布SQL「フリマsql4」（DB: free_market123）準拠。役割・状態は<b>整数コード</b>で保持する。
+ * </p>
+ * <ul>
+ *   <li>{@code role} … 0:社員 / 1:管理者</li>
+ *   <li>{@code status} … 0:有効 / 1:無効</li>
+ * </ul>
+ * <p>
+ * 【主キー】{@code user_id} は社員番号をそのまま使う INTEGER（自動採番ではない）。
+ * 新規登録時はアプリ側で採番する。
  * </p>
  *
- * @author item-101 担当
+ * @author 管理者統合担当（DB整合: フリマsql4）
  */
 @Entity
 @Table(name = "users")
@@ -30,9 +34,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Users {
 
-	/** ユーザID（主キー） */
+	/** ユーザID（主キー・社員番号）。自動採番しない。 */
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "user_id")
 	private Integer user_id;
 
@@ -44,21 +47,21 @@ public class Users {
 	@Column(name = "email")
 	private String email;
 
-	/** ハッシュ化パスワード */
+	/** パスワード（ハッシュ。配布初期データは平文 'pass'） */
 	@Column(name = "password")
 	private String password;
 
-	/** 権限（社員/管理者） */
+	/** 権限（0:社員 / 1:管理者） */
 	@Column(name = "role")
-	private String role;
+	private Integer role;
 
 	/** 部署 */
 	@Column(name = "department")
 	private String department;
 
-	/** 状態（有効/無効） */
+	/** 状態（0:有効 / 1:無効） */
 	@Column(name = "status")
-	private String status;
+	private Integer status;
 
 	/** 作成日時 */
 	@Column(name = "created_at")
@@ -68,20 +71,24 @@ public class Users {
 	@Column(name = "icon_url")
 	private String icon_url;
 
+	/** 最終ログイン日時 */
+	@Column(name = "login_at")
+	private LocalDateTime login_at;
+
 	/** 仮パスワードかどうか */
 	@Column(name = "temporary_password")
 	private Boolean temporary_password;
 
 	/** 最後にパスワードを変更した日時 */
-	@Column(name = "password_updated_at")
-	private LocalDateTime password_updated_at;
+	@Column(name = "last_password_change")
+	private LocalDateTime last_password_change;
 
 	/**
 	 * 管理者判定。
 	 *
-	 * @return role が「管理者」の場合 true、それ以外 false
+	 * @return role が 1（管理者）の場合 true
 	 */
 	public boolean isAdmin() {
-		return "管理者".equals(this.role);
+		return this.role != null && this.role == 1;
 	}
 }

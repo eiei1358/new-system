@@ -1,32 +1,40 @@
 --------------------------------------------------
+-- フリマ社内システム スキーマ（配布SQL「フリマsql4」準拠 / 整数コード版）
+-- 起動時に Spring が実行（spring.sql.init.mode=always）。
+-- ※ psqlメタコマンド（\c, create database/role）はアプリでは実行できないため除外。
+--   接続先 DB（free_market123）とロール（student）は事前に作成しておくこと。
+--------------------------------------------------
+
+--------------------------------------------------
 -- テーブル削除
 --------------------------------------------------
-DROP TABLE IF EXISTS ng_keywords;
-DROP TABLE IF EXISTS login_history;
-DROP TABLE IF EXISTS item_images;
-DROP TABLE IF EXISTS messages;
-DROP TABLE IF EXISTS transactions;
-DROP TABLE IF EXISTS applications;
-DROP TABLE IF EXISTS items;
-DROP TABLE IF EXISTS categories;
-DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS ng_keywords cascade;
+DROP TABLE IF EXISTS login_history cascade;
+DROP TABLE IF EXISTS item_images cascade;
+DROP TABLE IF EXISTS categories cascade;
+DROP TABLE IF EXISTS messages cascade;
+DROP TABLE IF EXISTS transactions cascade;
+DROP TABLE IF EXISTS applications cascade;
+DROP TABLE IF EXISTS items cascade;
+DROP TABLE IF EXISTS users cascade;
 
 --------------------------------------------------
 -- users（社員）
 --------------------------------------------------
 CREATE TABLE users
 (
-  user_id SERIAL PRIMARY KEY,
+  user_id INTEGER PRIMARY KEY,
   name VARCHAR NOT NULL,
-  email VARCHAR NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  role VARCHAR NOT NULL,
+  email VARCHAR NOT NULL UNIQUE,
+  password CHAR(64) NOT NULL,
+  role INTEGER NOT NULL,
   department VARCHAR,
-  status VARCHAR NOT NULL,
+  status INTEGER NOT NULL,
   created_at TIMESTAMP NOT NULL,
   icon_url VARCHAR,
-  temporary_password boolean DEFAULT false,
-  password_updated_at timestamp DEFAULT CURRENT_TIMESTAMP
+  login_at TIMESTAMP NOT NULL,
+  temporary_password BOOLEAN NOT NULL,
+  last_password_change TIMESTAMP NOT NULL
 );
 
 --------------------------------------------------
@@ -47,13 +55,14 @@ CREATE TABLE items
   user_id INTEGER NOT NULL,
   name VARCHAR NOT NULL,
   description VARCHAR,
-  condition VARCHAR NOT NULL,
+  condition INTEGER NOT NULL,
   price NUMERIC(8,2),
-  type VARCHAR NOT NULL,
-  status VARCHAR NOT NULL,
+  type INTEGER NOT NULL,
+  status INTEGER NOT NULL,
   category_id INTEGER NOT NULL,
   deadline DATE NOT NULL,
-  created_at TIMESTAMP NOT NULL
+  created_at TIMESTAMP NOT NULL,
+  place INTEGER NOT NULL
 );
 
 --------------------------------------------------
@@ -75,7 +84,7 @@ CREATE TABLE applications
   item_id INTEGER NOT NULL,
   user_id INTEGER NOT NULL,
   bid_price NUMERIC(8,2),
-  status VARCHAR NOT NULL,
+  status INTEGER NOT NULL,
   created_at TIMESTAMP NOT NULL
 );
 
@@ -88,7 +97,7 @@ CREATE TABLE transactions
   item_id INTEGER NOT NULL,
   seller_id INTEGER NOT NULL,
   buyer_id INTEGER NOT NULL,
-  status VARCHAR NOT NULL,
+  status INTEGER NOT NULL,
   completed_at TIMESTAMP
 );
 
@@ -106,62 +115,28 @@ CREATE TABLE messages
 );
 
 --------------------------------------------------
--- login_history（ログイン履歴）
---------------------------------------------------
-CREATE TABLE login_history
-(
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER NOT NULL,
-  login_at TIMESTAMP NOT NULL
-);
-
---------------------------------------------------
 -- ng_keywords（NGワード）
 --------------------------------------------------
 CREATE TABLE ng_keywords
 (
   keyword_id SERIAL PRIMARY KEY,
   keyword VARCHAR NOT NULL,
-  type VARCHAR NOT NULL,
-  status VARCHAR NOT NULL,
+  type INTEGER NOT NULL,
+  status INTEGER NOT NULL,
   created_at TIMESTAMP NOT NULL
 );
 
 --------------------------------------------------
 -- 外部キー制約
 --------------------------------------------------
-ALTER TABLE items
-  ADD FOREIGN KEY (user_id) REFERENCES users(user_id);
-
-ALTER TABLE items
-  ADD FOREIGN KEY (category_id) REFERENCES categories(category_id);
-
-ALTER TABLE item_images
-  ADD FOREIGN KEY (item_id) REFERENCES items(item_id);
-
-ALTER TABLE applications
-  ADD FOREIGN KEY (item_id) REFERENCES items(item_id);
-
-ALTER TABLE applications
-  ADD FOREIGN KEY (user_id) REFERENCES users(user_id);
-
-ALTER TABLE transactions
-  ADD FOREIGN KEY (item_id) REFERENCES items(item_id);
-
-ALTER TABLE transactions
-  ADD FOREIGN KEY (seller_id) REFERENCES users(user_id);
-
-ALTER TABLE transactions
-  ADD FOREIGN KEY (buyer_id) REFERENCES users(user_id);
-
-ALTER TABLE messages
-  ADD FOREIGN KEY (sender_id) REFERENCES users(user_id);
-
-ALTER TABLE messages
-  ADD FOREIGN KEY (receiver_id) REFERENCES users(user_id);
-
-ALTER TABLE messages
-  ADD FOREIGN KEY (item_id) REFERENCES items(item_id);
-
-ALTER TABLE login_history
-  ADD FOREIGN KEY (user_id) REFERENCES users(user_id);
+ALTER TABLE items       ADD FOREIGN KEY (user_id)     REFERENCES users(user_id);
+ALTER TABLE items       ADD FOREIGN KEY (category_id) REFERENCES categories(category_id);
+ALTER TABLE item_images ADD FOREIGN KEY (item_id)     REFERENCES items(item_id);
+ALTER TABLE applications ADD FOREIGN KEY (item_id)    REFERENCES items(item_id);
+ALTER TABLE applications ADD FOREIGN KEY (user_id)    REFERENCES users(user_id);
+ALTER TABLE transactions ADD FOREIGN KEY (item_id)    REFERENCES items(item_id);
+ALTER TABLE transactions ADD FOREIGN KEY (seller_id)  REFERENCES users(user_id);
+ALTER TABLE transactions ADD FOREIGN KEY (buyer_id)   REFERENCES users(user_id);
+ALTER TABLE messages    ADD FOREIGN KEY (sender_id)   REFERENCES users(user_id);
+ALTER TABLE messages    ADD FOREIGN KEY (receiver_id) REFERENCES users(user_id);
+ALTER TABLE messages    ADD FOREIGN KEY (item_id)     REFERENCES items(item_id);

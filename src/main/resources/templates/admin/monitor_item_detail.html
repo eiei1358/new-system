@@ -25,7 +25,7 @@
       <div class="row"><div class="k">商品名</div><div th:text="${item.name}">商品名</div></div>
       <div class="row"><div class="k">説明</div><div th:text="${item.description}">説明</div></div>
       <div class="row"><div class="k">出品者ID</div><div th:text="${item.user_id}">26001</div></div>
-      <div class="row"><div class="k">状態</div><div th:text="${item.status}">出品中</div></div>
+      <div class="row"><div class="k">状態</div><div th:text="${item.status == 0 ? '出品中' : (item.status == 1 ? '成約' : '譲渡完了')}">出品中</div></div>
       <div class="row"><div class="k">価格</div><div th:text="${item.price}">0</div></div>
       <div class="actions">
         <form method="post" th:action="@{/admin/monitor/items/{id}/delete(id=${item.item_id})}"

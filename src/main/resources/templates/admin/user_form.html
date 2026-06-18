@@ -29,8 +29,8 @@
         <label>メールアドレス</label><input type="email" name="email" required>
         <label>権限</label>
         <select name="role">
-          <option value="社員">社員</option>
-          <option value="管理者">管理者</option>
+          <option value="0">社員</option>
+          <option value="1">管理者</option>
         </select>
         <label>部署</label><input type="text" name="department">
         <p class="note">※ 仮パスワードはランダム生成・暗号化して保存し、メール通知します。</p>
@@ -47,14 +47,14 @@
         <label>メールアドレス</label><input type="email" name="email" th:value="${user.email}" required>
         <label>権限</label>
         <select name="role">
-          <option value="社員" th:selected="${user.role == '社員'}">社員</option>
-          <option value="管理者" th:selected="${user.role == '管理者'}">管理者</option>
+          <option value="0" th:selected="${user.role == 0}">社員</option>
+          <option value="1" th:selected="${user.role == 1}">管理者</option>
         </select>
         <label>部署</label><input type="text" name="department" th:value="${user.department}">
         <label>状態</label>
         <select name="status">
-          <option value="有効" th:selected="${user.status == '有効'}">有効</option>
-          <option value="無効" th:selected="${user.status == '無効'}">無効</option>
+          <option value="0" th:selected="${user.status == 0}">有効</option>
+          <option value="1" th:selected="${user.status == 1}">無効</option>
         </select>
         <div class="actions">
           <button class="btn primary" type="submit">更新</button>
