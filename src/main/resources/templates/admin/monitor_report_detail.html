@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通報詳細｜フリマ社内システム</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-layout">
+  <div th:replace="~{admin/fragments/sidebar :: sidebar('monitor')}"></div>
+  <main class="admin-main">
+    <div th:replace="~{admin/fragments/sidebar :: topbar('不適切コンテンツ監視')}"></div>
+    <div class="admin-content">
+      <h1>通報詳細</h1>
+      <div class="alert success" th:if="${message}" th:text="${message}"></div>
+      <div class="alert error"   th:if="${error}"   th:text="${error}"></div>
+      <p><a class="btn" th:href="@{/admin/monitor}">← 監視一覧へ戻る</a></p>
+
+      <!-- 通報情報 -->
+      <div class="card" style="max-width:680px;">
+        <h2 style="margin-top:0;">通報情報</h2>
+        <table class="list">
+          <tbody>
+            <tr><th style="width:140px;">通報ID</th><td th:text="${report.reportId}">1</td></tr>
+            <tr><th>種別</th><td th:text="${report.targetType == 0 ? '物品' : (report.targetType == 1 ? 'メッセージ' : (report.targetType == 2 ? '取引トラブル' : 'その他'))}">物品</td></tr>
+            <tr><th>対象ID</th><td th:text="${report.targetId}">3</td></tr>
+            <tr><th>通報者ID</th><td th:text="${report.userId}">26005</td></tr>
+            <tr><th>理由・内容</th><td th:text="${report.reason}">理由</td></tr>
+            <tr><th>対応状況</th><td th:text="${report.status == 0 ? '未対応' : (report.status == 1 ? '対応中' : '対応済み')}">未対応</td></tr>
+            <tr><th>通報日時</th><td th:text="${report.createdAt != null} ? ${#temporals.format(report.createdAt, 'yyyy/MM/dd HH:mm')} : ''">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 対象データ -->
+      <div class="card" style="max-width:680px;">
+        <h2 style="margin-top:0;">通報対象データ</h2>
+
+        <!-- 物品（target_type=0） -->
+        <div th:if="${report.targetType == 0}">
+          <div class="empty" th:if="${item == null}">対象データが見つかりません</div>
+          <table class="list" th:if="${item != null}">
+            <tbody>
+              <tr><th style="width:140px;">物品ID</th><td th:text="${item.item_id}">3</td></tr>
+              <tr><th>商品名</th><td th:text="${item.name}">商品名</td></tr>
+              <tr><th>説明</th><td th:text="${item.description}">説明</td></tr>
+              <tr><th>出品者ID</th><td th:text="${item.user_id}">26003</td></tr>
+              <tr><th>状態</th><td th:text="${item.status == 9 ? '管理者削除済み' : (item.status == 0 ? '出品中' : (item.status == 1 ? '成約' : '譲渡完了'))}">出品中</td></tr>
+            </tbody>
+          </table>
+          <div class="form-actions" th:if="${item != null and item.status != 9}">
+            <form method="post" th:action="@{/admin/monitor/reports/{id}/hide-item(id=${report.reportId})}"
+                  onsubmit="return confirm('対象物品を管理者削除済み（非表示）にしますか？');">
+              <input type="hidden" name="itemId" th:value="${item.item_id}">
+              <button class="btn danger" type="submit">物品を管理者削除（非表示）</button>
+            </form>
+          </div>
+          <p class="hint" th:if="${item != null and item.status == 9}">この物品は既に管理者削除済み（非表示）です。</p>
+        </div>
+
+        <!-- メッセージ（target_type=1） -->
+        <div th:if="${report.targetType == 1}">
+          <div class="empty" th:if="${message == null}">対象データが見つかりません</div>
+          <table class="list" th:if="${message != null}">
+            <tbody>
+              <tr><th style="width:140px;">メッセージID</th><td th:text="${message.messageId}">1</td></tr>
+              <tr><th>本文</th><td th:text="${message.content}">本文</td></tr>
+              <tr><th>送信者ID</th><td th:text="${message.senderId}">26002</td></tr>
+              <tr><th>受信者ID</th><td th:text="${message.receiverId}">26001</td></tr>
+            </tbody>
+          </table>
+          <p class="hint">メッセージ通報は、対応状況を「対応済み」にすることで管理します（メッセージ自体は削除しません）。</p>
+        </div>
+
+        <!-- 取引トラブル（target_type=2） -->
+        <div th:if="${report.targetType == 2}">
+          <div class="empty" th:if="${transaction == null}">対象データが見つかりません</div>
+          <table class="list" th:if="${transaction != null}">
+            <tbody>
+              <tr><th style="width:140px;">取引ID</th><td th:text="${transaction.transactionId}">7</td></tr>
+              <tr><th>物品ID</th><td th:text="${transaction.itemId}">7</td></tr>
+              <tr><th>出品者ID</th><td th:text="${transaction.sellerId}">26007</td></tr>
+              <tr><th>購入者ID</th><td th:text="${transaction.buyerId}">26010</td></tr>
+              <tr><th>状態</th><td th:text="${transaction.status == 1 ? '譲渡完了' : '成約'}">成約</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- その他（target_type=3） -->
+        <div th:if="${report.targetType == 3}">
+          <p class="hint">「その他」の通報です。理由欄をご確認ください。</p>
+        </div>
+      </div>
+
+      <!-- 対応状況の更新 -->
+      <div class="card" style="max-width:680px;">
+        <h2 style="margin-top:0;">対応状況を更新</h2>
+        <form method="post" th:action="@{/admin/monitor/reports/{id}/status(id=${report.reportId})}">
+          <div class="form-actions" style="margin-top:0;">
+            <select name="status">
+              <option value="0" th:selected="${report.status == 0}">未対応</option>
+              <option value="1" th:selected="${report.status == 1}">対応中</option>
+              <option value="2" th:selected="${report.status == 2}">対応済み</option>
+            </select>
+            <button class="btn primary" type="submit">更新</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

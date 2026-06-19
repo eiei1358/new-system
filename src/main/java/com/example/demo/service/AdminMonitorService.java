@@ -1,25 +1,24 @@
 package com.example.demo.service;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import com.example.demo.entity.Items;
 import com.example.demo.entity.Message;
+import com.example.demo.entity.Report;
+import com.example.demo.entity.Transactions;
 import com.example.demo.repository.ItemsRepository;
 import com.example.demo.repository.MessageRepository;
+import com.example.demo.repository.ReportRepository;
+import com.example.demo.repository.TransactionRepository;
 
 /**
  * 不適切コンテンツ監視サービス（/admin/monitor）。
  * <p>
- * 要件書「13. 管理者による譲渡の監視」に基づき、NGキーワードによる曖昧検索で
- * 不適切な物品・メッセージを抽出し、削除を行う。
- * </p>
- * <p>
- * 【重複回避】メッセージは既存の共有エンティティ {@link Message} ／ {@link MessageRepository} を
- * 使用し、参考実装の {@code TradeMessages} ／ {@code TradeMessageRepository} は取り込まない。
- * 物品は既存 {@link Items} ／ {@link ItemsRepository} を使用する。
+ * <b>チーム方針</b>：監視画面は「通報された物品・メッセージ・取引トラブル」を管理者が確認・対応する画面。
+ * 表示データは {@code reports} テーブル。NGキーワードによる自動検知一覧ではない。
  * </p>
  *
  * @author 管理者統合担当
@@ -27,98 +26,70 @@ import com.example.demo.repository.MessageRepository;
 @Service
 public class AdminMonitorService {
 
+	/** 物品の管理者削除済みステータス（物理削除は行わない）。 */
+	public static final int ITEM_STATUS_DELETED = 9;
+
+	private final ReportRepository reportRepository;
 	private final ItemsRepository itemsRepository;
 	private final MessageRepository messageRepository;
-	private final NgKeywordCheckService ngKeywordCheckService;
+	private final TransactionRepository transactionRepository;
 
-	public AdminMonitorService(ItemsRepository itemsRepository,
+	public AdminMonitorService(ReportRepository reportRepository,
+			ItemsRepository itemsRepository,
 			MessageRepository messageRepository,
-			NgKeywordCheckService ngKeywordCheckService) {
+			TransactionRepository transactionRepository) {
+		this.reportRepository = reportRepository;
 		this.itemsRepository = itemsRepository;
 		this.messageRepository = messageRepository;
-		this.ngKeywordCheckService = ngKeywordCheckService;
+		this.transactionRepository = transactionRepository;
 	}
 
-	/** NGキーワードに曖昧一致する物品を抽出する。 */
-	public List<Items> findFlaggedItems() {
-		List<Items> flagged = new ArrayList<>();
-		for (Items item : itemsRepository.findAll()) {
-			if (ngKeywordCheckService.containsNgWordInItem(item.getName(), item.getDescription())) {
-				flagged.add(item);
-			}
+	/** 通報一覧（新しい順、任意で status 絞り込み）。 */
+	public List<Report> findReports(Integer status) {
+		if (status != null) {
+			return reportRepository.findByStatusOrderByCreatedAtDesc(status);
 		}
-		return flagged;
+		return reportRepository.findAllByOrderByCreatedAtDesc();
 	}
 
-	/** NGキーワードに曖昧一致するメッセージを抽出する。 */
-	public List<Message> findFlaggedMessages() {
-		List<Message> flagged = new ArrayList<>();
-		for (Message message : messageRepository.findAll()) {
-			if (ngKeywordCheckService.containsNgWordInMessage(message.getContent())) {
-				flagged.add(message);
-			}
-		}
-		return flagged;
+	/** 通報1件。 */
+	public Report findReport(Integer id) {
+		return reportRepository.findById(id).orElseThrow();
+	}
+
+	/** 通報の対応状況を更新（0:未対応 / 1:対応中 / 2:対応済み）。 */
+	public void updateReportStatus(Integer id, Integer status) {
+		Report report = findReport(id);
+		report.setStatus(status);
+		reportRepository.save(report);
+	}
+
+	/** 通報対象の物品（target_type=0）。 */
+	public Optional<Items> findItem(Integer itemId) {
+		return itemsRepository.findById(itemId);
+	}
+
+	/** 通報対象のメッセージ（target_type=1）。 */
+	public Optional<Message> findMessage(Integer messageId) {
+		return messageRepository.findById(messageId);
+	}
+
+	/** 通報対象の取引（target_type=2）。 */
+	public Optional<Transactions> findTransaction(Integer transactionId) {
+		return transactionRepository.findById(transactionId);
 	}
 
 	/**
-	 * 任意キーワードによる物品の曖昧検索（要件「管理者はいつでも曖昧検索できる」）。
-	 * <p>キーワードが空の場合は登録済みNGキーワードによる抽出（{@link #findFlaggedItems()}）にフォールバックする。</p>
-	 * <p>※ 現状は findAll＋contains 判定。将来 DB 側 LIKE 検索へ置き換えやすいよう本サービス内に閉じる。</p>
+	 * 物品を「管理者削除済み（status=9）」にする（物理削除しない）。
+	 * <p>外部キー制約・履歴保全のため {@code deleteById} は使わず、ステータス更新で非表示扱いにする。</p>
+	 *
+	 * @return 対象が存在し更新できた場合 true
 	 */
-	public List<Items> searchItemsByKeyword(String keyword) {
-		if (keyword == null || keyword.isBlank()) {
-			return findFlaggedItems();
-		}
-		String kw = keyword.trim();
-		List<Items> result = new ArrayList<>();
-		for (Items item : itemsRepository.findAll()) {
-			if (contains(item.getName(), kw) || contains(item.getDescription(), kw)) {
-				result.add(item);
-			}
-		}
-		return result;
-	}
-
-	/**
-	 * 任意キーワードによるメッセージの曖昧検索。
-	 * <p>キーワードが空の場合は {@link #findFlaggedMessages()} にフォールバックする。</p>
-	 */
-	public List<Message> searchMessagesByKeyword(String keyword) {
-		if (keyword == null || keyword.isBlank()) {
-			return findFlaggedMessages();
-		}
-		String kw = keyword.trim();
-		List<Message> result = new ArrayList<>();
-		for (Message message : messageRepository.findAll()) {
-			if (contains(message.getContent(), kw)) {
-				result.add(message);
-			}
-		}
-		return result;
-	}
-
-	private boolean contains(String text, String keyword) {
-		return text != null && text.contains(keyword);
-	}
-
-	/** 物品1件取得。 */
-	public Items findItem(Integer id) {
-		return itemsRepository.findById(id).orElseThrow();
-	}
-
-	/** メッセージ1件取得。 */
-	public Message findMessage(Integer id) {
-		return messageRepository.findById(id).orElseThrow();
-	}
-
-	/** 不適切な物品を削除する。 */
-	public void deleteItem(Integer id) {
-		itemsRepository.deleteById(id);
-	}
-
-	/** 不適切なメッセージを削除する。 */
-	public void deleteMessage(Integer id) {
-		messageRepository.deleteById(id);
+	public boolean hideItem(Integer itemId) {
+		return itemsRepository.findById(itemId).map(item -> {
+			item.setStatus(ITEM_STATUS_DELETED);
+			itemsRepository.save(item);
+			return true;
+		}).orElse(false);
 	}
 }

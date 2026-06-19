@@ -13,7 +13,6 @@
     <a th:href="@{/admin/search-keys}" th:classappend="${active == 'search'}     ? 'active' : ''">🔑 検索キー管理</a>
     <a th:href="@{/admin/ngwords}"     th:classappend="${active == 'ngwords'}    ? 'active' : ''">🚫 NGキーワード管理</a>
     <a th:href="@{/admin/monitor}"     th:classappend="${active == 'monitor'}    ? 'active' : ''">🔍 不適切コンテンツ監視</a>
-    <a th:href="@{/admin/reports}"     th:classappend="${active == 'reports'}    ? 'active' : ''">📣 通報確認</a>
     <a th:href="@{/admin/statistics}"  th:classappend="${active == 'statistics'} ? 'active' : ''">📊 統計情報</a>
     <div class="divider"></div>
     <a class="logout" th:href="@{/logout}">↩ ログアウト</a>

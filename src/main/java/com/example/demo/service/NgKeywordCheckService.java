@@ -55,13 +55,27 @@ public class NgKeywordCheckService {
 	}
 
 	/**
-	 * 物品テキストのNG検証（要件「15. 不適切な利用の防止＝未然防止」）。
-	 * <p>NGキーワードを含む場合は {@link IllegalArgumentException} を投げる。
-	 * 出品登録の前にユーザー側統合担当が呼び出すための共通入口。</p>
+	 * 物品テキストのNG検証（チーム方針「NGキーワードで出品を未然に防ぐ」）。
+	 * <p>
+	 * 商品名・商品説明を結合し、<b>有効な（status=0）NGキーワードのいずれか</b>を含む場合は
+	 * {@link IllegalArgumentException} を投げる（種別を問わず全有効ワードを対象とする）。<br>
+	 * ユーザー側の出品登録処理から、保存前にこのメソッドを呼び出すこと。
+	 * </p>
+	 *
+	 * @param name        商品名
+	 * @param description 商品説明
+	 * @throws IllegalArgumentException NGキーワードを含む場合
 	 */
 	public void validateItemText(String name, String description) {
-		if (containsNgWordInItem(name, description)) {
-			throw new IllegalArgumentException("NGキーワードが含まれているため登録できません。");
+		String text = (name == null ? "" : name) + " " + (description == null ? "" : description);
+
+		List<NgKeywords> activeWords = ngKeywordRepository.findByStatus(STATUS_ACTIVE);
+
+		for (NgKeywords ng : activeWords) {
+			if (ng.getKeyword() != null && !ng.getKeyword().isBlank()
+					&& text.contains(ng.getKeyword())) {
+				throw new IllegalArgumentException("NGキーワードが含まれているため、出品できません。");
+			}
 		}
 	}
 

@@ -12,72 +12,41 @@
   <main class="admin-main">
     <div th:replace="~{admin/fragments/sidebar :: topbar('不適切コンテンツ監視')}"></div>
     <div class="admin-content">
-      <h1>不適切コンテンツ監視</h1>
+      <h1>不適切コンテンツ監視（通報一覧）</h1>
 
       <div class="alert success" th:if="${message}" th:text="${message}"></div>
       <div class="hint">
-        キーワードを入力すると物品名・説明・メッセージ本文を曖昧検索します。未入力の場合は、
-        登録済みの有効なNGキーワードに一致した候補を表示します。
-        NGキーワードの登録は <a th:href="@{/admin/ngwords}">NGキーワード管理</a> から行えます。
+        社員から通報された物品・メッセージ・取引トラブルを確認し、対応状況を管理します。
+        （NGキーワードによる出品の未然防止は <a th:href="@{/admin/ngwords}">NGキーワード管理</a> で設定します）
       </div>
 
-      <form class="searchbar" method="get" th:action="@{/admin/monitor}" style="margin-bottom:16px;">
-        <input type="text" name="keyword" th:value="${keyword}" placeholder="任意キーワードで曖昧検索（例：禁止）">
-        <button class="btn primary" type="submit">検索</button>
-        <a class="btn" th:href="@{/admin/monitor}">クリア</a>
-      </form>
-
-      <h2>物品（不適切候補 / 検索結果）</h2>
-      <div class="empty" th:if="${#lists.isEmpty(items)}">該当する物品はありません。</div>
-      <div class="table-card" th:unless="${#lists.isEmpty(items)}">
-        <table class="list">
-          <thead><tr><th>物品ID</th><th>商品名</th><th>説明</th><th>出品者ID</th><th>操作</th></tr></thead>
-          <tbody>
-            <tr th:each="item : ${items}">
-              <td th:text="${item.item_id}">1</td>
-              <td th:text="${item.name}">商品名</td>
-              <td th:text="${item.description}">説明</td>
-              <td th:text="${item.user_id}">26001</td>
-              <td>
-                <div class="actions">
-                  <a class="btn sm" th:href="@{/admin/monitor/items/{id}(id=${item.item_id})}">詳細</a>
-                  <form class="inline" method="post" th:action="@{/admin/users/{id}/restrict(id=${item.user_id})}">
-                    <button class="btn sm warn" type="submit">出品者を利用制限</button>
-                  </form>
-                  <form class="inline" method="post" th:action="@{/admin/monitor/items/{id}/delete(id=${item.item_id})}"
-                        onsubmit="return confirm('物品を削除しますか？');">
-                    <button class="btn sm danger" type="submit">削除</button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="toolbar">
+        <a class="btn" th:classappend="${status == null} ? 'primary' : ''" th:href="@{/admin/monitor}">すべて</a>
+        <a class="btn" th:classappend="${status == 0} ? 'primary' : ''" th:href="@{/admin/monitor(status=0)}">未対応</a>
+        <a class="btn" th:classappend="${status == 1} ? 'primary' : ''" th:href="@{/admin/monitor(status=1)}">対応中</a>
+        <a class="btn" th:classappend="${status == 2} ? 'primary' : ''" th:href="@{/admin/monitor(status=2)}">対応済み</a>
       </div>
 
-      <h2>メッセージ（不適切候補 / 検索結果）</h2>
-      <div class="empty" th:if="${#lists.isEmpty(messages)}">該当するメッセージはありません。</div>
-      <div class="table-card" th:unless="${#lists.isEmpty(messages)}">
+      <div class="empty" th:if="${#lists.isEmpty(reports)}">該当する通報はありません。</div>
+      <div class="table-card" th:unless="${#lists.isEmpty(reports)}">
         <table class="list">
-          <thead><tr><th>メッセージID</th><th>本文</th><th>送信者ID</th><th>受信者ID</th><th>操作</th></tr></thead>
+          <thead>
+            <tr><th>通報ID</th><th>種別</th><th>対象ID</th><th>通報者</th><th>理由</th><th>対応状況</th><th>通報日時</th><th>操作</th></tr>
+          </thead>
           <tbody>
-            <tr th:each="m : ${messages}">
-              <td th:text="${m.messageId}">1</td>
-              <td th:text="${m.content}">本文</td>
-              <td th:text="${m.senderId}">26002</td>
-              <td th:text="${m.receiverId}">26001</td>
+            <tr th:each="r : ${reports}">
+              <td th:text="${r.reportId}">1</td>
+              <td th:text="${r.targetType == 0 ? '物品' : (r.targetType == 1 ? 'メッセージ' : (r.targetType == 2 ? '取引トラブル' : 'その他'))}">物品</td>
+              <td th:text="${r.targetId}">3</td>
+              <td th:text="${r.userId}">26005</td>
+              <td th:text="${r.reason}">理由</td>
               <td>
-                <div class="actions">
-                  <a class="btn sm" th:href="@{/admin/monitor/messages/{id}(id=${m.messageId})}">詳細</a>
-                  <form class="inline" method="post" th:action="@{/admin/users/{id}/restrict(id=${m.senderId})}">
-                    <button class="btn sm warn" type="submit">送信者を利用制限</button>
-                  </form>
-                  <form class="inline" method="post" th:action="@{/admin/monitor/messages/{id}/delete(id=${m.messageId})}"
-                        onsubmit="return confirm('メッセージを削除しますか？');">
-                    <button class="btn sm danger" type="submit">削除</button>
-                  </form>
-                </div>
+                <span class="badge"
+                      th:classappend="${r.status == 0} ? 'warn' : (${r.status == 2} ? 'on' : 'off')"
+                      th:text="${r.status == 0 ? '未対応' : (r.status == 1 ? '対応中' : '対応済み')}">未対応</span>
               </td>
+              <td th:text="${r.createdAt != null} ? ${#temporals.format(r.createdAt, 'yyyy/MM/dd HH:mm')} : ''">-</td>
+              <td><a class="btn sm" th:href="@{/admin/monitor/reports/{id}(id=${r.reportId})}">詳細</a></td>
             </tr>
           </tbody>
         </table>

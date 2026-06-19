@@ -47,14 +47,14 @@ public class StatisticsServiceMock implements StatisticsService {
                 new CategoryStat("スマホ", 15, 8),
                 new CategoryStat("周辺機器", 8, 2)));
 
-        // --- 時系列（右肩上がり） ---
+        // --- 時系列（出品数のみ。label/count 形式） ---
         r.setTimeSeries(Arrays.asList(
-                new TimeSeriesPoint("2026/01", 4, 2),
-                new TimeSeriesPoint("2026/02", 5, 2),
-                new TimeSeriesPoint("2026/03", 7, 2),
-                new TimeSeriesPoint("2026/04", 8, 7),
-                new TimeSeriesPoint("2026/05", 10, 7),
-                new TimeSeriesPoint("2026/06", 12, 7)));
+                new TimeSeriesPoint("2026-01", 4L),
+                new TimeSeriesPoint("2026-02", 5L),
+                new TimeSeriesPoint("2026-03", 7L),
+                new TimeSeriesPoint("2026-04", 8L),
+                new TimeSeriesPoint("2026-05", 10L),
+                new TimeSeriesPoint("2026-06", 12L)));
 
         r.setHasData(true);
         return r;

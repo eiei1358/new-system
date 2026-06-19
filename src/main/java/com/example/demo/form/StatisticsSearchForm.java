@@ -41,6 +41,15 @@ public class StatisticsSearchForm {
     private String granularity = "month";
 
     /**
+     * 集計期間の切り替え（チーム方針）。
+     * <ul>
+     *   <li>{@code "daily"}   … 日別（既定）</li>
+     *   <li>{@code "monthly"} … 月別</li>
+     * </ul>
+     */
+    private String period = "daily";
+
+    /**
      * グラフの種別（参考実装に合わせたトグル）。
      * <ul>
      *   <li>{@code "bar"}  … 棒グラフ（既定）</li>

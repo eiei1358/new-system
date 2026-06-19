@@ -8,13 +8,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.demo.entity.Report;
 import com.example.demo.service.AdminMonitorService;
 
 /**
  * 不適切コンテンツ監視コントローラー（/admin/monitor）。
  * <p>
- * NGキーワードによる物品・メッセージの曖昧検索、確認、削除を提供する。
- * 対象ユーザーの利用制限は社員管理（/admin/users/&#123;id&#125;/restrict）へ委譲する。
+ * <b>チーム方針</b>：通報（reports）された物品・メッセージ・取引トラブルを一覧／詳細で確認し、
+ * 対応状況（未対応／対応中／対応済み）を更新する。物品通報では対象物品を
+ * 「管理者削除済み（status=9）」にできる（物理削除しない）。
  * </p>
  *
  * @author 管理者統合担当
@@ -28,61 +30,57 @@ public class AdminMonitorController {
 		this.adminMonitorService = adminMonitorService;
 	}
 
-	/**
-	 * 監視トップ。
-	 * <p>keyword 指定時は任意キーワードの曖昧検索、未指定時は登録NGキーワードによる抽出。</p>
-	 */
+	/** 通報一覧（任意で status 絞り込み）。 */
 	@GetMapping("/admin/monitor")
-	public String monitor(@RequestParam(required = false) String keyword, Model model) {
-		model.addAttribute("items", adminMonitorService.searchItemsByKeyword(keyword));
-		model.addAttribute("messages", adminMonitorService.searchMessagesByKeyword(keyword));
-		model.addAttribute("keyword", keyword);
+	public String monitor(@RequestParam(required = false) Integer status, Model model) {
+		model.addAttribute("reports", adminMonitorService.findReports(status));
+		model.addAttribute("status", status);
 		return "admin/monitor";
 	}
 
-	/** 不適切候補の物品一覧（keyword 指定で曖昧検索）。 */
-	@GetMapping("/admin/monitor/items")
-	public String items(@RequestParam(required = false) String keyword, Model model) {
-		model.addAttribute("items", adminMonitorService.searchItemsByKeyword(keyword));
-		model.addAttribute("keyword", keyword);
-		return "admin/monitor_items";
+	/** 通報詳細（target_type に応じて対象データも表示）。 */
+	@GetMapping("/admin/monitor/reports/{id}")
+	public String reportDetail(@PathVariable Integer id, Model model) {
+		Report report = adminMonitorService.findReport(id);
+		model.addAttribute("report", report);
+
+		Integer type = report.getTargetType();
+		Integer targetId = report.getTargetId();
+		if (type != null && type == 0) {
+			model.addAttribute("item", adminMonitorService.findItem(targetId).orElse(null));
+		} else if (type != null && type == 1) {
+			model.addAttribute("message", adminMonitorService.findMessage(targetId).orElse(null));
+		} else if (type != null && type == 2) {
+			model.addAttribute("transaction", adminMonitorService.findTransaction(targetId).orElse(null));
+		}
+		return "admin/monitor_report_detail";
 	}
 
-	/** 不適切候補のメッセージ一覧（keyword 指定で曖昧検索）。 */
-	@GetMapping("/admin/monitor/messages")
-	public String messages(@RequestParam(required = false) String keyword, Model model) {
-		model.addAttribute("messages", adminMonitorService.searchMessagesByKeyword(keyword));
-		model.addAttribute("keyword", keyword);
-		return "admin/monitor_messages";
+	/** 通報の対応状況を更新。 */
+	@PostMapping("/admin/monitor/reports/{id}/status")
+	public String updateStatus(@PathVariable Integer id,
+			@RequestParam Integer status,
+			RedirectAttributes ra) {
+		adminMonitorService.updateReportStatus(id, status);
+		ra.addFlashAttribute("message", "通報の対応状況を更新しました。");
+		return "redirect:/admin/monitor/reports/" + id;
 	}
 
-	/** 物品詳細。 */
-	@GetMapping("/admin/monitor/items/{id}")
-	public String itemDetail(@PathVariable Integer id, Model model) {
-		model.addAttribute("item", adminMonitorService.findItem(id));
-		return "admin/monitor_item_detail";
-	}
-
-	/** メッセージ詳細。 */
-	@GetMapping("/admin/monitor/messages/{id}")
-	public String messageDetail(@PathVariable Integer id, Model model) {
-		model.addAttribute("message", adminMonitorService.findMessage(id));
-		return "admin/monitor_message_detail";
-	}
-
-	/** 物品削除。 */
-	@PostMapping("/admin/monitor/items/{id}/delete")
-	public String deleteItem(@PathVariable Integer id, RedirectAttributes ra) {
-		adminMonitorService.deleteItem(id);
-		ra.addFlashAttribute("message", "不適切な物品を削除しました。");
-		return "redirect:/admin/monitor";
-	}
-
-	/** メッセージ削除。 */
-	@PostMapping("/admin/monitor/messages/{id}/delete")
-	public String deleteMessage(@PathVariable Integer id, RedirectAttributes ra) {
-		adminMonitorService.deleteMessage(id);
-		ra.addFlashAttribute("message", "不適切なメッセージを削除しました。");
-		return "redirect:/admin/monitor";
+	/**
+	 * 物品通報（target_type=0）に対する物品の管理者削除（status=9・非表示）。
+	 * <p>物理削除は行わない。あわせて通報を「対応済み」にする。</p>
+	 */
+	@PostMapping("/admin/monitor/reports/{id}/hide-item")
+	public String hideItem(@PathVariable Integer id,
+			@RequestParam Integer itemId,
+			RedirectAttributes ra) {
+		boolean ok = adminMonitorService.hideItem(itemId);
+		if (ok) {
+			adminMonitorService.updateReportStatus(id, 2);
+			ra.addFlashAttribute("message", "対象物品を管理者削除済み（非表示）にし、通報を対応済みにしました。");
+		} else {
+			ra.addFlashAttribute("error", "対象物品が見つかりませんでした。");
+		}
+		return "redirect:/admin/monitor/reports/" + id;
 	}
 }
